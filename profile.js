@@ -20,7 +20,7 @@ function show(me) {
 	$('state').textContent = me.revoked ? 'Turned off by the owner' : over ? 'Expired' : 'Your license works';
 	$('until').textContent = !me.expires ? 'Forever' : `${over ? 'Until' : 'Expires'} ${day.format(me.expires)}`;
 	$('left').textContent = !me.expires || me.revoked ? '' : over ? 'Ask the owner for a new one.' : left === 1 ? 'Less than a day left' : `${left} days left`;
-	const facts = [['Key since', day.format(me.created)], ['PC', me.linked ? 'Linked to your PC' : 'Not used yet'], ['Last online', me.seen ? day.format(me.seen) : 'Never'], ['Friends', me.friends]];
+	const facts = [['Key since', day.format(me.created)], ['PC', me.linked ? 'Linked to your PC' : 'Not used yet'], ['Last online', me.seen ? day.format(me.seen) : 'Never'], ['Friends', me.friends], ['Coins', me.coins ?? 0]];
 	$('facts').replaceChildren(...facts.map(([name, value]) => make('div', {}, make('dt', { textContent: name }), make('dd', { textContent: value }))));
 	$('panel').hidden = !me.admin;
 }

@@ -1,0 +1,25 @@
+'use strict';
+function item({ id, kind, name, price, owned }, shop) {
+	const worn = shop[kind] === id;
+	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || !owned && (shop.coins ?? 0) < price });
+	button.textContent = worn ? 'You wear this' : owned ? 'Put on' : `${price} coins`;
+	button.onclick = () => run(async () => {
+		if (!owned) {
+			if (!confirm(`Buy ${name} for ${price} coins?`)) return;
+			show(await call('buy', { p_item: id }));
+		} else {
+			await call('equip', { p_kind: kind, p_item: id });
+			show(await call('shop'));
+		}
+	}, button);
+	const picture = make('span', { className: `picture ${kind}` });
+	for (const side of kind === 'wings' ? ['left', 'right'] : ['pet']) picture.append(make('img', { src: `img/cosmetics/${id}.png`, alt: '', className: side }));
+	return make('article', { className: 'item' }, picture, make('h3', { textContent: name }), make('p', { className: 'hint', textContent: owned ? 'Yours' : '\u00a0' }), button);
+}
+
+function show(shop) {
+	$('sign-in').hidden = shop.coins !== null;
+	$('coins').textContent = shop.coins === null ? '' : `${shop.coins} coins`;
+	for (const kind of ['wings', 'pet']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
+}
+run(async () => show(await call('shop')));

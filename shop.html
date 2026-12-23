@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
+	<title>Shop - Pulse Client</title>
+	<meta name="description" content="Wings and pets for Pulse Client, for coins that you get by playing.">
+	<meta name="theme-color" content="#0a0c14">
+	<link rel="icon" href="img/icon.png">
+	<link rel="stylesheet" href="header.css">
+	<link rel="stylesheet" href="pages.css">
+	<script src="site.js" defer></script>
+	<script src="shop.js" defer></script>
+</head>
+<body>
+	<header>
+		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
+		<nav aria-label="Main menu">
+			<a href="./">Home</a>
+			<a href="requests.html">Get a key</a>
+			<a href="shop.html" aria-current="page">Shop</a>
+			<a href="profile.html">Profile</a>
+		</nav>
+		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+	</header>
+
+	<main>
+		<p id="error" role="alert"></p>
+		<section class="box" id="shop">
+			<div class="row"><h1>Shop</h1><b id="coins"></b></div>
+			<p class="hint">You get one coin for every minute in the game. What you buy is at once in the launcher and in the game, under Cosmetics. Only players with Pulse Client see it.</p>
+			<p id="sign-in" class="hint">To see your coins and buy, <a href="profile.html">sign in with your license key</a>.</p>
+			<h2>Wings</h2>
+			<div class="items" id="wings"></div>
+			<h2>Pets</h2>
+			<div class="items" id="pet"></div>
+		</section>
+	</main>
+
+	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+</body>
+</html>

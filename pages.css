@@ -58,3 +58,18 @@ time { margin-left: .5rem; color: rgb(217 222 255 / .7); font-size: .82rem; }
 
 footer { padding: 1.2rem var(--side) 1.4rem; color: rgb(217 222 255 / .7); font-size: .85rem; }
 @media (max-width: 860px) { #board { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- shop --- */
+#shop .row { justify-content: space-between; margin-top: 0; }
+#shop h2 { margin: 1.4rem 0 .8rem; font-size: 1.25rem; }
+#coins { color: #ffc83d; font-size: 1.3rem; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; }
+.item { display: grid; justify-items: center; padding: 1.1rem; border-radius: .8rem; background: rgb(255 255 255 / .07); text-align: center; }
+.item h3 { font-size: 1.05rem; font-weight: 600; }
+.item .hint { margin: 0 0 .6rem; }
+.item button { width: 100%; }
+.picture { display: flex; align-items: center; height: 7.5rem; }
+.picture img { width: 5.5rem; image-rendering: pixelated; }
+.picture .left { transform: scaleX(-1); }
+.picture.pet { overflow: hidden; width: 5rem; height: 5rem; margin: 1.25rem 0; border-radius: .5rem; }
+.picture.pet img { flex: none; width: 20rem; max-width: none; margin: 10rem 0 0 -5rem; }
