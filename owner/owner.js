@@ -1,5 +1,5 @@
 'use strict';
-// The page itself has no rights: the database checks the owner key with every call (panel functions in supabase/schema.sql).
+// The page itself has no rights: the database checks the key with every call (panel functions in supabase/schema.sql).
 const API = 'https://gvetwdnorcqzvhczekbh.supabase.co/rest/v1/rpc/';
 const PUBLIC_KEY = 'sb_publishable_rsHSOPosQBoauOJvse5Cmg_CjJ9HLpf';
 const $ = (id) => document.getElementById(id);
@@ -9,7 +9,6 @@ const make = (tag, props, ...children) => {
 	return element;
 };
 let key = sessionStorage.getItem('pulse-key'); // forgotten when the tab is closed
-let known = [];
 
 async function call(name, body = {}) {
 	const headers = { apikey: PUBLIC_KEY, 'content-type': 'application/json', 'x-pulse-key': key };
@@ -52,38 +51,41 @@ async function copy(button, text) {
 	setTimeout(() => { button.textContent = before; }, 1200);
 }
 
-function row(player) {
+/** One key. `main`: this is the main owner key, the only one that changes who has the panel. */
+function row(player, main) {
+	const locked = player.admin && !main;
 	const change = (p_changes) => run(() => call('panel_change', { p_id: player.id, p_changes }));
-	const note = make('input', { value: player.note, maxLength: 100, onchange: () => change({ note: note.value }) });
+	const tick = (name, label, disabled) => {
+		const box = make('input', { type: 'checkbox', checked: player[name], disabled, onchange: async () => {
+			if (!await change({ [name]: box.checked })) box.checked = player[name]; // never shows a right that was not really changed
+		} });
+		box.setAttribute('aria-label', label);
+		return box;
+	};
+	const note = make('input', { value: player.note, maxLength: 100, disabled: locked, onchange: () => change({ note: note.value }) });
 	note.setAttribute('aria-label', 'For');
-	const until = make('input', { type: 'date', value: toInput(player.expires), disabled: player.admin, onchange: () => change({ expires: fromInput(until.value) }) });
+	const until = make('input', { type: 'date', value: toInput(player.expires), disabled: locked || player.main, onchange: () => change({ expires: fromInput(until.value) }) });
 	until.setAttribute('aria-label', 'Works until, empty means forever');
-	const owner = make('input', { type: 'checkbox', checked: player.owner, onchange: () => change({ owner: owner.checked }) });
-	owner.setAttribute('aria-label', 'Yellow owner icon');
 	const text = player.key
 		? make('button', { type: 'button', className: 'key', title: 'Copy', textContent: player.key, onclick: ({ currentTarget }) => copy(currentTarget, player.key) })
-		: 'Your main owner key';
+		: player.main ? 'Main owner key' : 'Hidden';
 
 	const over = player.expires && player.expires < Date.now();
 	const state = player.revoked ? 'Turned off' : over ? 'Expired' : !player.linked ? 'Not used yet' : player.playing ? 'Playing now' : player.online ? 'Online' : player.seen ? `Last online ${ago(player.seen)}` : 'Never online';
 	const status = make('small', { textContent: state, className: player.revoked || over ? 'bad' : player.online ? 'good' : '' });
-	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: !player.linked, onclick: () => change({ unlink: true }) });
-	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: player.admin, onclick: () => change({ revoked: !player.revoked }) });
-	const cells = [note, text, make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })), owner, make('span', {}, unlink, off)];
+	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: locked || !player.linked, onclick: () => change({ unlink: true }) });
+	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: locked || player.main, onclick: () => change({ revoked: !player.revoked }) });
+	const cells = [note, text, make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
+		tick('owner', 'Yellow owner icon', locked), tick('admin', 'Owner panel access', !main || player.main), make('span', {}, unlink, off)];
 	return make('tr', {}, ...cells.map((cell) => make('td', {}, cell)));
 }
 
-function show({ discord, players }) {
+function show({ main, discord, players }) {
 	$('enter').hidden = true;
 	$('panel').hidden = $('leave').hidden = false;
 	$('discord-id').value = discord ?? '';
-	$('list').replaceChildren(...players.map(row));
-	const fresh = players.filter((player) => known.length && !known.includes(player.id));
-	if (fresh.length) {
-		$('fresh').querySelector('pre').textContent = fresh.map((player) => player.key).join('\n');
-		$('fresh').hidden = false;
-	}
-	known = players.map((player) => player.id);
+	$('give').hidden = !main;
+	$('list').replaceChildren(...players.map((player) => row(player, main)));
 }
 
 $('enter').onsubmit = async (event) => {
@@ -103,7 +105,14 @@ for (const button of $('presets').children) {
 }
 $('create').onsubmit = (event) => {
 	event.preventDefault();
-	run(() => call('panel_create', { p_note: $('note').value, p_expires: fromInput($('until').value), p_owner: $('owner').checked, p_count: Number($('count').value) }));
+	run(async () => {
+		const p_count = Number($('count').value);
+		const answer = await call('panel_create', { p_note: $('note').value, p_expires: fromInput($('until').value), p_owner: $('owner').checked, p_admin: $('admin').checked, p_count });
+		$('fresh').querySelector('pre').textContent = answer.players.slice(0, p_count).map((player) => player.key).join('\n'); // the newest are first
+		$('fresh').hidden = false;
+		$('admin').checked = false; // the next keys do not get the panel by accident
+		return answer;
+	});
 };
 $('fresh').querySelector('button').onclick = ({ currentTarget }) => copy(currentTarget, $('fresh').querySelector('pre').textContent);
 $('discord').onsubmit = (event) => {

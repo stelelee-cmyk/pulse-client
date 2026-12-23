@@ -18,7 +18,7 @@
 
 	<form id="enter">
 		<h1>Owner panel</h1>
-		<label for="key">Owner key</label>
+		<label for="key">Your key</label>
 		<div class="row">
 			<input id="key" type="password" required pattern="[ -~]+" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX">
 			<button class="primary">Open</button>
@@ -42,6 +42,7 @@
 				</div>
 				<label>How many <input id="count" type="number" min="1" max="50" value="1" required></label>
 				<label class="check"><input id="owner" type="checkbox"> Yellow owner icon</label>
+				<label class="check" id="give" hidden title="Makes and changes keys like you, but cannot give the panel to others"><input id="admin" type="checkbox"> Owner panel access</label>
 				<button class="primary">Generate</button>
 			</div>
 			<div id="fresh" hidden>
@@ -54,7 +55,7 @@
 			<h2 id="keys-title">License keys</h2>
 			<div class="scroll">
 				<table>
-					<thead><tr><th>For</th><th>Key</th><th>Player</th><th>Works until</th><th>Owner icon</th><th></th></tr></thead>
+					<thead><tr><th>For</th><th>Key</th><th>Player</th><th>Works until</th><th>Owner icon</th><th>Owner panel</th><th></th></tr></thead>
 					<tbody id="list"></tbody>
 				</table>
 			</div>
