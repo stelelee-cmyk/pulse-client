@@ -22,7 +22,7 @@ async function call(name, body = {}) {
 
 /** Runs one change and shows the new list, or the reason why it did not work. */
 async function run(action) {
-	$('error').textContent = '';
+	$('error').textContent = $('done').textContent = '';
 	try {
 		show(await action());
 		return true;
@@ -39,8 +39,8 @@ const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 function ago(time) {
 	const minutes = Math.round((time - Date.now()) / 60_000);
-	if (minutes > -60) return relative.format(minutes, 'minute');
-	if (minutes > -48 * 60) return relative.format(Math.round(minutes / 60), 'hour');
+	if (Math.abs(minutes) < 60) return relative.format(minutes, 'minute');
+	if (Math.abs(minutes) < 48 * 60) return relative.format(Math.round(minutes / 60), 'hour');
 	return relative.format(Math.round(minutes / 1440), 'day');
 }
 
@@ -51,6 +51,22 @@ async function copy(button, text) {
 	setTimeout(() => { button.textContent = before; }, 1200);
 }
 
+const stateOf = (player) => (player.revoked ? 'off' : player.expires && player.expires < Date.now() ? 'over' : player.linked ? 'works' : 'unused');
+const presence = (player) => (player.playing ? 'Playing now' : player.online ? 'Online' : player.seen ? `Last online ${ago(player.seen)}` : 'Never online');
+
+/** One player with their coins. */
+function wallet(player, main) {
+	const locked = player.admin && !main;
+	const coins = make('input', { type: 'number', min: 0, max: 1_000_000, step: 1, required: true, value: player.coins, disabled: locked });
+	coins.setAttribute('aria-label', `Coins of ${player.name}`);
+	const form = make('form', { className: 'coins', onsubmit: async (event) => {
+		event.preventDefault();
+		if (await run(() => call('panel_change', { p_id: player.id, p_changes: { coins: coins.valueAsNumber } }))) $('done').textContent = `${player.name} now has ${coins.value} coins.`;
+	} }, coins, make('button', { className: 'primary', textContent: 'Set', disabled: locked }));
+	const status = make('span', { textContent: presence(player), className: player.online ? 'good' : '' });
+	return make('tr', {}, ...[player.name, player.note, status, form].map((cell) => make('td', {}, cell)));
+}
+
 /** One key. `main`: this is the main owner key, the only one that changes who has the panel. */
 function row(player, main) {
 	const locked = player.admin && !main;
@@ -59,8 +75,7 @@ function row(player, main) {
 		const box = make('input', { type: 'checkbox', checked: player[name], disabled, onchange: async () => {
 			if (!await change({ [name]: box.checked })) box.checked = player[name]; // never shows a right that was not really changed
 		} });
-		box.setAttribute('aria-label', label);
-		return box;
+		return make('label', { className: 'tick' }, box, label);
 	};
 	const note = make('input', { value: player.note, maxLength: 100, disabled: locked, onchange: () => change({ note: note.value }) });
 	note.setAttribute('aria-label', 'For');
@@ -70,23 +85,57 @@ function row(player, main) {
 		? make('button', { type: 'button', className: 'key', title: 'Copy', textContent: player.key, onclick: ({ currentTarget }) => copy(currentTarget, player.key) })
 		: player.main ? 'Main owner key' : 'Hidden';
 
-	const over = player.expires && player.expires < Date.now();
-	const state = player.revoked ? 'Turned off' : over ? 'Expired' : !player.linked ? 'Not used yet' : player.playing ? 'Playing now' : player.online ? 'Online' : player.seen ? `Last online ${ago(player.seen)}` : 'Never online';
-	const status = make('small', { textContent: state, className: player.revoked || over ? 'bad' : player.online ? 'good' : '' });
+	const state = stateOf(player);
+	const bad = { off: 'Turned off', over: 'Expired' }[state];
+	const status = make('small', { textContent: bad ?? (state === 'unused' ? 'Not used yet' : presence(player)), className: bad ? 'bad' : player.online ? 'good' : '' });
 	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: locked || !player.linked, onclick: () => change({ unlink: true }) });
 	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: locked || player.main, onclick: () => change({ revoked: !player.revoked }) });
-	const cells = [note, text, make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
-		tick('owner', 'Yellow owner icon', locked), tick('admin', 'Owner panel access', !main || player.main), make('span', {}, unlink, off)];
+	const cells = [make('span', {}, note, text), make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
+		make('span', {}, tick('owner', 'Owner icon', locked), tick('admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
 	return make('tr', {}, ...cells.map((cell) => make('td', {}, cell)));
 }
 
-function show({ main, discord, players }) {
+let data;
+function show(answer) {
+	data = answer;
 	$('enter').hidden = true;
 	$('panel').hidden = $('leave').hidden = false;
-	$('discord-id').value = discord ?? '';
-	$('give').hidden = !main;
-	$('list').replaceChildren(...players.map((player) => row(player, main)));
+	$('discord-id').value = data.discord ?? '';
+	$('give').hidden = !data.main;
+	$('waiting').textContent = data.waiting;
+	$('waiting').hidden = !data.waiting;
+	draw();
 }
+
+function draw() {
+	const { main, players, waiting } = data;
+	const has = (input, ...texts) => texts.join('\n').toLowerCase().includes($(input).value.trim().toLowerCase());
+	const or = (rows, text, columns) => (rows.length ? rows : [make('tr', {}, make('td', { colSpan: columns, textContent: text }))]);
+	const people = players.filter((player) => player.name);
+
+	const keys = players.filter((player) => has('find-key', player.note, player.name, player.key) && (!$('state').value || stateOf(player) === $('state').value));
+	$('list').replaceChildren(...or(keys.map((player) => row(player, main)), 'No such keys.', 5));
+	const found = people.filter((player) => has('find-player', player.note, player.name)).sort((a, b) => b.online - a.online || a.name.localeCompare(b.name));
+	$('list-players').replaceChildren(...or(found.map((player) => wallet(player, main)), 'No such players.', 4));
+
+	const numbers = [['Online now', people.filter((player) => player.online).length, 'coins'], ['Playing now', people.filter((player) => player.playing).length, 'coins'], ['Players', people.length, 'coins'],
+		['Working keys', players.filter((player) => stateOf(player) === 'works').length, 'keys'], ['Keys not used yet', players.filter((player) => stateOf(player) === 'unused').length, 'keys'], ['Requests waiting', waiting, 'requests']];
+	$('numbers').replaceChildren(...numbers.map(([label, number, to]) => make('a', { href: `#${to}` }, make('b', { textContent: number }), label)));
+	const soon = players.filter((player) => !player.revoked && player.expires > Date.now() && player.expires < Date.now() + 7 * 86_400_000).sort((a, b) => a.expires - b.expires);
+	$('soon').replaceChildren(...(soon.length ? soon.map((player) => make('p', {}, make('b', { textContent: player.name || player.note || 'No name' }), ` ${ago(player.expires)}`)) : ['No keys.']));
+}
+$('find-key').oninput = $('find-player').oninput = $('state').onchange = draw;
+
+// --- the page is chosen in the sidebar and kept in the address ---
+function openPage() {
+	const pages = [...document.querySelectorAll('[data-page]')];
+	const name = pages.some(({ dataset }) => `#${dataset.page}` === location.hash) ? location.hash : '#overview';
+	for (const element of pages) element.hidden = `#${element.dataset.page}` !== name;
+	for (const link of document.querySelectorAll('nav a')) link.ariaCurrent = link.hash === name ? 'page' : null;
+	$('error').textContent = $('done').textContent = '';
+}
+addEventListener('hashchange', openPage);
+openPage();
 
 // --- requests from the website ---
 let page = 0;
@@ -94,8 +143,8 @@ async function showRequests(next = 0) {
 	const requests = await call('requests', { p_page: next });
 	page = next;
 	const rows = requests.map(request);
-	if (next === 0) $('requests').replaceChildren(...(rows.length ? rows : ['Nobody has asked for a key.']));
-	else $('requests').append(...rows);
+	if (next === 0) $('list-requests').replaceChildren(...(rows.length ? rows : ['Nobody has asked for a key.']));
+	else $('list-requests').append(...rows);
 	$('older').hidden = requests.length < 20;
 }
 $('older').onclick = () => showRequests(page + 1).catch((error) => { $('error').textContent = error.message; });
@@ -144,7 +193,7 @@ $('create').onsubmit = (event) => {
 	});
 };
 $('fresh').querySelector('button').onclick = ({ currentTarget }) => copy(currentTarget, $('fresh').querySelector('pre').textContent);
-$('discord').onsubmit = (event) => {
+$('set-discord').onsubmit = (event) => {
 	event.preventDefault();
 	run(() => call('panel_discord', { p_id: $('discord-id').value }));
 };

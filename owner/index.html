@@ -26,8 +26,32 @@
 	</form>
 
 	<p id="error" role="alert"></p>
+	<p id="done" role="status"></p>
 
-	<main id="panel" hidden>
+	<div id="panel" hidden>
+		<nav aria-label="Owner panel">
+			<a href="#overview">Overview</a>
+			<h2>Licenses</h2>
+			<a href="#keys">License keys</a>
+			<a href="#requests">Requests <b id="waiting" hidden></b></a>
+			<h2>Players</h2>
+			<a href="#coins">Players and coins</a>
+			<h2>Settings</h2>
+			<a href="#discord">Discord activity</a>
+		</nav>
+		<main>
+		<div data-page="overview">
+			<section>
+				<h1>Overview</h1>
+				<div id="numbers"></div>
+			</section>
+			<section>
+				<h2>Expires in the next 7 days</h2>
+				<div id="soon"></div>
+			</section>
+		</div>
+
+		<div data-page="keys">
 		<form id="create">
 			<h1>New license key</h1>
 			<div class="row">
@@ -51,30 +75,56 @@
 			</div>
 		</form>
 
-		<section aria-labelledby="requests-title">
-			<h2 id="requests-title">Requests for keys</h2>
-			<div id="requests"></div>
-			<button type="button" id="older" class="quiet" hidden>Older ones</button>
-		</section>
-
 		<section aria-labelledby="keys-title">
-			<h2 id="keys-title">License keys</h2>
+			<div class="top">
+				<h2 id="keys-title">License keys</h2>
+				<input id="find-key" type="search" placeholder="Search name or key" aria-label="Search name or key">
+				<select id="state" aria-label="Show">
+					<option value="">All keys</option>
+					<option value="works">Working</option>
+					<option value="unused">Not used yet</option>
+					<option value="over">Expired</option>
+					<option value="off">Turned off</option>
+				</select>
+			</div>
 			<div class="scroll">
 				<table>
-					<thead><tr><th>For</th><th>Key</th><th>Player</th><th>Works until</th><th>Owner icon</th><th>Owner panel</th><th></th></tr></thead>
+					<thead><tr><th>For, and the key</th><th>Player</th><th>Works until</th><th>Rights</th><th></th></tr></thead>
 					<tbody id="list"></tbody>
 				</table>
 			</div>
 		</section>
+		</div>
 
-		<form id="discord">
-			<h2>Discord activity</h2>
-			<p>Make an application called <b>Pulse Client</b> on <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers</a> and paste its Application ID here. Discord then shows "Playing Pulse Client" for everybody.</p>
+		<section data-page="requests">
+			<h1>Requests for keys</h1>
+			<div id="list-requests"></div>
+			<button type="button" id="older" class="quiet" hidden>Older ones</button>
+		</section>
+
+		<section data-page="coins">
+			<div class="top">
+				<h1>Players and coins</h1>
+				<input id="find-player" type="search" placeholder="Search player" aria-label="Search player">
+			</div>
+			<p class="hint">Type how many coins the player should have and press Set. Everything they bought stays theirs.</p>
+			<div class="scroll">
+				<table>
+					<thead><tr><th>Player</th><th>For</th><th>Last online</th><th>Coins</th></tr></thead>
+					<tbody id="list-players"></tbody>
+				</table>
+			</div>
+		</section>
+
+		<form id="set-discord" data-page="discord">
+			<h1>Discord activity</h1>
+			<p class="hint">Make an application called <b>Pulse Client</b> on <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers</a> and paste its Application ID here. Discord then shows "Playing Pulse Client" for everybody.</p>
 			<div class="row">
 				<input id="discord-id" aria-label="Application ID" inputmode="numeric" placeholder="Application ID" autocomplete="off">
 				<button class="primary">Save</button>
 			</div>
 		</form>
-	</main>
+		</main>
+	</div>
 </body>
 </html>
