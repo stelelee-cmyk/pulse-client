@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
+	<title>Pulse Client owner panel</title>
+	<link rel="icon" href="../img/icon.png">
+	<link rel="stylesheet" href="owner.css">
+	<script src="owner.js" defer></script>
+</head>
+<body>
+	<header>
+		<p id="wordmark"><span>PULSE</span>CLIENT</p>
+		<button type="button" id="leave" class="quiet" hidden>Sign out</button>
+	</header>
+
+	<form id="enter">
+		<h1>Owner panel</h1>
+		<label for="key">Owner key</label>
+		<div class="row">
+			<input id="key" type="password" required pattern="[ -~]+" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX">
+			<button class="primary">Open</button>
+		</div>
+	</form>
+
+	<p id="error" role="alert"></p>
+
+	<main id="panel" hidden>
+		<form id="create">
+			<h1>New license key</h1>
+			<div class="row">
+				<label>For <input id="note" maxlength="100" placeholder="Who gets it" autocomplete="off"></label>
+				<label>Works until <input id="until" type="date"></label>
+				<div id="presets" role="group" aria-label="Works for">
+					<button type="button" class="quiet" data-days="1">1 day</button>
+					<button type="button" class="quiet" data-days="7">7 days</button>
+					<button type="button" class="quiet" data-days="30">30 days</button>
+					<button type="button" class="quiet" data-days="365">1 year</button>
+					<button type="button" class="quiet" data-days="">Forever</button>
+				</div>
+				<label>How many <input id="count" type="number" min="1" max="50" value="1" required></label>
+				<label class="check"><input id="owner" type="checkbox"> Yellow owner icon</label>
+				<button class="primary">Generate</button>
+			</div>
+			<div id="fresh" hidden>
+				<pre></pre>
+				<button type="button" class="quiet">Copy</button>
+			</div>
+		</form>
+
+		<section aria-labelledby="keys-title">
+			<h2 id="keys-title">License keys</h2>
+			<div class="scroll">
+				<table>
+					<thead><tr><th>For</th><th>Key</th><th>Player</th><th>Works until</th><th>Owner icon</th><th></th></tr></thead>
+					<tbody id="list"></tbody>
+				</table>
+			</div>
+		</section>
+
+		<form id="discord">
+			<h2>Discord activity</h2>
+			<p>Make an application called <b>Pulse Client</b> on <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers</a> and paste its Application ID here. Discord then shows "Playing Pulse Client" for everybody.</p>
+			<div class="row">
+				<input id="discord-id" aria-label="Application ID" inputmode="numeric" placeholder="Application ID" autocomplete="off">
+				<button class="primary">Save</button>
+			</div>
+		</form>
+	</main>
+</body>
+</html>

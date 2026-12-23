@@ -1,0 +1,59 @@
+@font-face { font-family: Poppins; font-weight: 500; src: url(../fonts/Poppins-500-ext.woff2); unicode-range: U+0100-02FF; }
+@font-face { font-family: Poppins; font-weight: 500; src: url(../fonts/Poppins-500.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../fonts/Poppins-600-ext.woff2); unicode-range: U+0100-02FF; }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../fonts/Poppins-600.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Poppins; font-weight: 700; src: url(../fonts/Poppins-700.woff2); }
+
+:root { --blue: #304bf6; --gold: #ffc83d; --text: #d9deff; --muted: #a2a6ba; --line: rgb(255 255 255 / .12); --glass: rgb(255 255 255 / .07); color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100svh; padding: 0 max(4vw, 1.25rem) 3rem; background: #0a0c14; color: var(--text); font: 500 1rem/1.5 Poppins, sans-serif; }
+body::before { content: ""; position: fixed; inset: -3rem; z-index: -1; background: url(../img/campfire.webp) right 40% / cover; filter: blur(1.8rem) brightness(.32); }
+button, input { font: inherit; color: inherit; }
+button { border: 0; border-radius: .5rem; background: none; cursor: pointer; }
+button:disabled, input:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+a { color: #a9b6ff; }
+
+header { display: flex; align-items: center; justify-content: space-between; min-height: 5.5rem; }
+#wordmark { font-size: 2rem; font-weight: 700; letter-spacing: .02em; line-height: 1; }
+#wordmark span { opacity: .72; }
+h1, h2 { margin-bottom: 1rem; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+#enter { width: min(34rem, 100%); margin: 14svh auto 0; }
+#enter label { display: block; margin-bottom: .4rem; }
+#enter input { flex: 1; }
+#error:not(:empty) { margin: 1rem auto; padding: .7rem 1rem; border-radius: .5rem; background: rgb(214 51 74 / .28); }
+#enter:not([hidden]) + #error:not(:empty) { width: min(34rem, 100%); }
+
+main { display: grid; gap: 1.4rem; }
+main > * { padding: 1.4rem; border: 1px solid var(--line); border-radius: .95rem; background: rgb(13 16 28 / .72); }
+.row { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; }
+.row label:not(.check) { display: grid; gap: .3rem; color: var(--muted); font-size: .85rem; }
+input:not([type=checkbox]) { height: 2.6rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: .5rem; background: rgb(0 0 0 / .35); color: var(--text); font-size: .95rem; }
+input::placeholder { color: rgb(162 166 186 / .7); }
+#count { width: 6rem; }
+.check { display: flex; align-items: center; gap: .5rem; height: 2.6rem; }
+input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold); }
+.primary { height: 2.6rem; padding: 0 1.5rem; background: var(--blue); color: #eef1ff; font-weight: 600; }
+.primary:hover:enabled { background: #4a62ff; }
+.quiet { height: 2.6rem; padding: 0 .9rem; border: 1px solid var(--line); background: var(--glass); font-size: .9rem; white-space: nowrap; }
+.quiet:hover:enabled { background: rgb(255 255 255 / .15); }
+#presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+#fresh { display: flex; align-items: start; gap: 1rem; margin-top: 1.2rem; padding: 1rem; border-radius: .6rem; background: rgb(48 75 246 / .22); }
+#fresh pre { flex: 1; overflow-x: auto; font: 600 1.05rem/1.7 ui-monospace, Consolas, monospace; user-select: all; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 0 .7rem .5rem 0; color: var(--muted); font-size: .8rem; font-weight: 500; text-align: left; white-space: nowrap; }
+td { padding: .55rem .7rem .55rem 0; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+td input:not([type=checkbox]) { height: 2.3rem; }
+td:first-child input { width: 100%; min-width: 9rem; }
+td .quiet { height: 2.3rem; margin-left: .4rem; }
+td:last-child { padding-right: 0; text-align: right; }
+.key { margin-left: -.5rem; padding: .3rem .5rem; font: 500 .9rem/1.4 ui-monospace, Consolas, monospace; }
+.key:hover { background: var(--glass); }
+small { display: block; color: var(--muted); font-size: .8rem; }
+.good { color: #6fe39a; }
+.bad { color: #ff9d9d; }
+#discord p { max-width: 46rem; margin: -.4rem 0 1rem; color: var(--muted); font-size: .92rem; }
+#discord input { width: min(20rem, 100%); }

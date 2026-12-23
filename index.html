@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Pulse Client</title>
+	<meta name="description" content="A Minecraft 1.21.11 client for Windows: your own HUD, free skins and capes, friends, emotes and FPS mods already inside.">
+	<meta name="theme-color" content="#0a0c14">
+	<link rel="icon" href="img/icon.png">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header><p id="wordmark"><span>PULSE</span>CLIENT</p></header>
+
+	<main>
+		<article id="home">
+			<h1>Pulse Client</h1>
+			<p>Minecraft 1.21.11 for Windows with your own HUD, free skins and capes, friends, emotes and FPS mods already inside. You need a license key to start.</p>
+		</article>
+		<article id="character">
+			<h2>Character</h2>
+			<p>Upload a skin and a cape, or pick from what others wear. Everybody with Pulse Client sees them, on offline accounts too.</p>
+			<img src="img/character.webp" width="1600" height="1067" loading="lazy" alt="Character page in the launcher with a 3D player, skins and capes">
+		</article>
+		<article id="mods">
+			<h2>Mod menu</h2>
+			<p>Opens with Right Shift. Every part of the screen has its own size, color, frame and background.</p>
+			<img src="img/mods.webp" width="1600" height="887" loading="lazy" alt="Mod menu in the game with cards for FPS, CPS, Keystrokes and other mods">
+		</article>
+		<article id="hud">
+			<h2>HUD and F3</h2>
+			<p>Drag the counters, hotbar, hearts and player list wherever you want. F3 has its own color, size and lines too.</p>
+			<img src="img/hud.webp" width="1600" height="887" loading="lazy" alt="HUD editor in the game: every part of the screen has a frame and can be dragged">
+		</article>
+		<article id="launcher">
+			<h2>Launcher</h2>
+			<p>Every version from 1.19 up, Modrinth mods in one click, Microsoft or offline login. The Pulse menu works in 1.21.11.</p>
+			<img src="img/launcher.webp" width="1600" height="1067" loading="lazy" alt="Pulse launcher with the Launch button, version cards and friends on the side">
+		</article>
+
+		<div id="downloads">
+			<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe" aria-describedby="rust-size">Rust download</a>
+			<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe" aria-describedby="plain-size">Normal download</a>
+			<p id="rust-size">5 MB. Uses WebView2 from Windows.</p>
+			<p id="plain-size">111 MB. Everything is in the package.</p>
+		</div>
+
+		<fieldset id="cards">
+			<legend>What is inside</legend>
+			<label><input type="radio" name="view" value="home" checked><img src="img/campfire.webp" alt=""><span>Home</span></label>
+			<label><input type="radio" name="view" value="character"><img src="img/character.webp" alt=""><span>Character</span></label>
+			<label><input type="radio" name="view" value="mods"><img src="img/mods.webp" alt=""><span>Mod menu</span></label>
+			<label><input type="radio" name="view" value="hud"><img src="img/hud.webp" alt=""><span>HUD and F3</span></label>
+			<label><input type="radio" name="view" value="launcher"><img src="img/launcher.webp" alt=""><span>Launcher</span></label>
+		</fieldset>
+	</main>
+
+	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+</body>
+</html>
