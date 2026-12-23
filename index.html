@@ -7,15 +7,24 @@
 	<meta name="description" content="A Minecraft 1.21.11 client for Windows: your own HUD, free skins and capes, friends, emotes and FPS mods already inside.">
 	<meta name="theme-color" content="#0a0c14">
 	<link rel="icon" href="img/icon.png">
+	<link rel="stylesheet" href="header.css">
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<header><p id="wordmark"><span>PULSE</span>CLIENT</p></header>
+	<header>
+		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
+		<nav aria-label="Main menu">
+			<a href="./" aria-current="page">Home</a>
+			<a href="requests.html">Get a key</a>
+			<a href="profile.html">Profile</a>
+		</nav>
+		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+	</header>
 
 	<main>
 		<article id="home">
 			<h1>Pulse Client</h1>
-			<p>Minecraft 1.21.11 for Windows with your own HUD, free skins and capes, friends, emotes and FPS mods already inside. You need a license key to start.</p>
+			<p>Minecraft 1.21.11 for Windows with your own HUD, free skins and capes, friends, emotes and FPS mods already inside. You need a license key to start: <a href="requests.html">ask for one here</a>.</p>
 		</article>
 		<article id="character">
 			<h2>Character</h2>
@@ -34,15 +43,15 @@
 		</article>
 		<article id="launcher">
 			<h2>Launcher</h2>
-			<p>Every version from 1.19 up and 1.8.8 and 1.8.9, Modrinth mods in one click, Microsoft or offline login. The Pulse menu works in 1.21.11.</p>
+			<p>Every version from 1.7.10 to the newest, with the background, logo and colors of Pulse. Modrinth mods in one click, Microsoft or offline login. The mod menu, HUD and emotes work in 1.21.11.</p>
 			<img src="img/launcher.webp" width="1600" height="1067" loading="lazy" alt="Pulse launcher with the Launch button, version cards and friends on the side">
 		</article>
 
 		<div id="downloads">
 			<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe" aria-describedby="rust-size">Rust download</a>
 			<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe" aria-describedby="plain-size">Normal download</a>
-			<p id="rust-size">5 MB. Uses WebView2 from Windows.</p>
-			<p id="plain-size">111 MB. Everything is in the package.</p>
+			<p id="rust-size">7 MB. Uses WebView2 from Windows.</p>
+			<p id="plain-size">113 MB. Everything is in the package.</p>
 		</div>
 
 		<fieldset id="cards">

@@ -88,12 +88,41 @@ function show({ main, discord, players }) {
 	$('list').replaceChildren(...players.map((player) => row(player, main)));
 }
 
+// --- requests from the website ---
+let page = 0;
+async function showRequests(next = 0) {
+	const requests = await call('requests', { p_page: next });
+	page = next;
+	const rows = requests.map(request);
+	if (next === 0) $('requests').replaceChildren(...(rows.length ? rows : ['Nobody has asked for a key.']));
+	else $('requests').append(...rows);
+	$('older').hidden = requests.length < 20;
+}
+$('older').onclick = () => showRequests(page + 1).catch((error) => { $('error').textContent = error.message; });
+
+function request({ id, name, body, status, created, replies }) {
+	const act = (p_action, p_expires = null) => run(async () => {
+		const answer = await call('panel_request', { p_id: id, p_action, p_expires });
+		await showRequests();
+		return answer;
+	});
+	const time = make('select', {}, ...[['7 days', 7], ['30 days', 30], ['1 year', 365], ['Forever', '']].map(([textContent, value]) => make('option', { textContent, value })));
+	time.setAttribute('aria-label', 'The key works for');
+	const approve = make('button', { type: 'button', className: 'primary', textContent: 'Give a key', onclick: () => act('approve', time.value && fromInput(toInput(Date.now() + time.value * 86_400_000))) });
+	const decline = make('button', { type: 'button', className: 'quiet', textContent: 'Decline', hidden: status === 'declined', onclick: () => act('decline') });
+	const remove = make('button', { type: 'button', className: 'quiet', textContent: 'Delete', onclick: () => { if (confirm(`Delete the request from ${name}? This cannot be undone.`)) act('delete'); } });
+	const answer = make('a', { className: 'quiet', href: `../requests.html#${id}`, textContent: `Answers (${replies})` });
+	return make('article', { className: 'request' }, make('div', {}, make('b', { textContent: name }), make('small', { textContent: `${ago(created)}, ${{ open: 'waiting', approved: 'has a key', declined: 'declined' }[status]}` }), make('p', { textContent: body })),
+		make('div', { className: 'row' }, ...(status === 'approved' ? [] : [time, approve, decline]), answer, remove));
+}
+
 $('enter').onsubmit = async (event) => {
 	event.preventDefault();
 	key = $('key').value.trim();
 	if (!await run(() => call('panel'))) return;
 	sessionStorage.setItem('pulse-key', key);
 	$('key').value = '';
+	showRequests().catch((error) => { $('error').textContent = error.message; });
 };
 $('leave').onclick = () => {
 	sessionStorage.removeItem('pulse-key');
@@ -120,4 +149,4 @@ $('discord').onsubmit = (event) => {
 	run(() => call('panel_discord', { p_id: $('discord-id').value }));
 };
 
-if (key) run(() => call('panel'));
+if (key) run(() => call('panel')).then((ok) => ok && showRequests().catch((error) => { $('error').textContent = error.message; }));

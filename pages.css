@@ -1,0 +1,60 @@
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+body { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; background: #0a0c14; color: var(--text); font: 500 1rem/1.5 Poppins, sans-serif; }
+body::before { content: ""; position: fixed; inset: -3rem; z-index: -1; background: url(img/campfire.webp) right 40% / cover; filter: blur(1.4rem) brightness(.42); }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+main a { color: #a9b6ff; }
+
+main { width: min(62rem, 100%); margin: 0 auto; padding: 1rem var(--side) 3rem; }
+.box { padding: 1.6rem; border: 1px solid rgb(255 255 255 / .12); border-radius: .95rem; background: rgb(13 16 28 / .78); }
+h1, h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.hint { margin: .4rem 0; color: rgb(217 222 255 / .72); font-size: .9rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1rem; }
+input, textarea { width: 100%; padding: .6rem .8rem; border: 1px solid rgb(255 255 255 / .16); border-radius: .5rem; background: rgb(0 0 0 / .35); }
+textarea { display: block; resize: vertical; }
+label { display: block; margin: .9rem 0; }
+label > input, label > textarea { margin-top: .3rem; }
+.primary { padding: .6rem 1.5rem; border-radius: .5rem; background: var(--blue); color: #eef1ff; font-weight: 600; }
+.primary:hover:enabled { background: #4a62ff; }
+main .quiet { padding: .55rem 1.1rem; border: 1px solid rgb(255 255 255 / .14); border-radius: .5rem; background: rgb(255 255 255 / .08); color: inherit; text-decoration: none; }
+main .quiet:hover { background: rgb(255 255 255 / .16); }
+#error:not(:empty) { margin-bottom: 1rem; padding: .7rem 1rem; border-radius: .5rem; background: rgb(214 51 74 / .35); }
+
+/* --- profile --- */
+#enter { width: min(36rem, 100%); margin: 10svh auto 0; }
+#enter input { flex: 1; }
+#who { display: flex; align-items: center; gap: 1.2rem; }
+#face { width: 5rem; height: 5rem; border-radius: .7rem; background: #304bf6; image-rendering: pixelated; }
+#license { margin: 1.4rem 0; padding: 1.2rem 1.4rem; border-left: 4px solid #6fe39a; border-radius: .5rem; background: rgb(255 255 255 / .06); }
+#license.bad { border-color: #ff9d9d; }
+#state { font-size: .95rem; color: #6fe39a; }
+.bad #state { color: #ff9d9d; }
+#until { font-size: 1.7rem; font-weight: 600; line-height: 1.3; }
+#facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
+dt { color: rgb(217 222 255 / .72); font-size: .85rem; }
+dd { margin: 0; }
+
+/* --- requests --- */
+#board { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 1.4rem; }
+#list { margin-top: .8rem; }
+.request { display: block; padding: .8rem 0; border-top: 1px solid rgb(255 255 255 / .12); text-decoration: none; }
+main .request { color: inherit; }
+.request:hover b { text-decoration: underline; }
+.request p { overflow: hidden; color: rgb(217 222 255 / .8); font-size: .92rem; text-overflow: ellipsis; white-space: nowrap; }
+.status { float: right; padding: .1rem .7rem; border-radius: 1rem; background: rgb(255 255 255 / .12); font-size: .8rem; }
+.approved { background: rgb(60 170 105 / .45); }
+.declined { background: rgb(214 51 74 / .4); }
+time { margin-left: .5rem; color: rgb(217 222 255 / .7); font-size: .82rem; }
+#question, .answer { margin-top: 1.1rem; }
+#question p, .answer p { margin-top: .3rem; overflow-wrap: anywhere; white-space: pre-line; }
+.answer { padding: .8rem 1rem; border-radius: .6rem; background: rgb(255 255 255 / .06); }
+.staff { background: rgb(48 75 246 / .28); }
+#given { margin-top: 1.1rem; padding: 1rem 1.2rem; border-radius: .6rem; background: rgb(60 170 105 / .28); }
+#given code { font: 600 1.05rem/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+#more { margin-top: 1rem; }
+
+footer { padding: 1.2rem var(--side) 1.4rem; color: rgb(217 222 255 / .7); font-size: .85rem; }
+@media (max-width: 860px) { #board { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
+	<title>Get a key - Pulse Client</title>
+	<meta name="description" content="Ask for a Pulse Client license key and read what others asked.">
+	<meta name="theme-color" content="#0a0c14">
+	<link rel="icon" href="img/icon.png">
+	<link rel="stylesheet" href="header.css">
+	<link rel="stylesheet" href="pages.css">
+	<script src="site.js" defer></script>
+	<script src="requests.js" defer></script>
+</head>
+<body>
+	<header>
+		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
+		<nav aria-label="Main menu">
+			<a href="./">Home</a>
+			<a href="requests.html" aria-current="page">Get a key</a>
+			<a href="profile.html">Profile</a>
+		</nav>
+		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+	</header>
+
+	<main>
+		<p id="error" role="alert"></p>
+		<section id="board">
+			<form id="ask" class="box">
+				<h1>Ask for a license key</h1>
+				<p class="hint">Everybody can read what you write, so leave out your e-mail, phone and passwords. When the owner approves it, open this page in the same browser and your key is here.</p>
+				<label>Minecraft name <input id="nick" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" autocomplete="off"></label>
+				<label>Why would you like to play with Pulse Client? <textarea id="text" required minlength="10" maxlength="1000" rows="4"></textarea></label>
+				<button class="primary">Send</button>
+			</form>
+			<section class="box" aria-labelledby="list-title">
+				<h2 id="list-title">Requests</h2>
+				<div id="list"></div>
+				<button type="button" id="more" class="quiet" hidden>Older ones</button>
+			</section>
+		</section>
+
+		<section id="thread" class="box" hidden>
+			<a href="#">All requests</a>
+			<article id="question"></article>
+			<div id="given" hidden><p>Your key. It belongs to the first PC that uses it, so do not show it to others.</p><div class="row"><code id="given-key"></code><button type="button" id="copy" class="quiet">Copy</button></div></div>
+			<div id="answers"></div>
+			<form id="reply"><label>Answer <textarea id="reply-text" required maxlength="1000" rows="3"></textarea></label><button class="primary">Send</button></form>
+			<p id="reply-hint" class="hint">To answer, <a href="profile.html">sign in with your license key</a>.</p>
+		</section>
+	</main>
+
+	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+</body>
+</html>

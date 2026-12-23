@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
+	<title>Profile - Pulse Client</title>
+	<meta name="description" content="Your Pulse Client license and profile: until when the key works, your name and your skin.">
+	<meta name="theme-color" content="#0a0c14">
+	<link rel="icon" href="img/icon.png">
+	<link rel="stylesheet" href="header.css">
+	<link rel="stylesheet" href="pages.css">
+	<script src="site.js" defer></script>
+	<script src="profile.js" defer></script>
+</head>
+<body>
+	<header>
+		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
+		<nav aria-label="Main menu">
+			<a href="./">Home</a>
+			<a href="requests.html">Get a key</a>
+			<a href="profile.html" aria-current="page">Profile</a>
+		</nav>
+		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+	</header>
+
+	<main>
+		<p id="error" role="alert"></p>
+		<form id="enter" class="box">
+			<h1>Your profile</h1>
+			<p class="hint">Sign in with your license key. The browser forgets it when you close the tab.</p>
+			<div class="row">
+				<input id="key" type="password" required maxlength="60" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX" aria-label="License key">
+				<button class="primary">Sign in</button>
+			</div>
+			<p class="hint">No key yet? <a href="requests.html">Ask for one</a>.</p>
+		</form>
+
+		<section id="profile" class="box" hidden>
+			<div id="who"><canvas id="face" width="8" height="8" role="img" aria-label="Face from your skin"></canvas><div><h1 id="name"></h1><p id="kind" class="hint"></p></div></div>
+			<div id="license"><p id="state"></p><p id="until"></p><p id="left" class="hint"></p></div>
+			<dl id="facts"></dl>
+			<div class="row"><a id="panel" class="quiet" href="owner/" hidden>Owner panel</a><button type="button" id="leave" class="quiet">Sign out</button></div>
+		</section>
+	</main>
+
+	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+</body>
+</html>
