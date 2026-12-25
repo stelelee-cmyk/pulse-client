@@ -1,8 +1,8 @@
 'use strict';
 function item({ id, kind, name, price, owned }, shop) {
 	const worn = shop[kind] === id;
-	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || !owned && (shop.coins ?? 0) < price });
-	button.textContent = worn ? 'You wear this' : owned ? 'Put on' : `${price} coins`;
+	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || owned && kind === 'emote' || !owned && (shop.coins ?? 0) < price });
+	button.textContent = worn ? 'You wear this' : owned && kind === 'emote' ? 'In the game: B' : owned ? 'Put on' : `${price} coins`;
 	button.onclick = () => run(async () => {
 		if (!owned) {
 			if (!confirm(`Buy ${name} for ${price} coins?`)) return;
@@ -20,6 +20,6 @@ function item({ id, kind, name, price, owned }, shop) {
 function show(shop) {
 	$('sign-in').hidden = shop.coins !== null;
 	$('coins').textContent = shop.coins === null ? '' : `${shop.coins} coins`;
-	for (const kind of ['wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
+	for (const kind of ['emote', 'wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
 }
 run(async () => show(await call('shop')));
