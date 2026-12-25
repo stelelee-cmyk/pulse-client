@@ -13,13 +13,13 @@ function item({ id, kind, name, price, owned }, shop) {
 		}
 	}, button);
 	const picture = make('span', { className: `picture ${kind}` });
-	for (const side of kind === 'wings' ? ['left', 'right'] : ['pet']) picture.append(make('img', { src: `img/cosmetics/${id}.png`, alt: '', className: side }));
+	for (const side of kind === 'wings' ? ['left', 'right'] : [kind]) picture.append(make('img', { src: `img/cosmetics/${id}.png`, alt: '', className: side }));
 	return make('article', { className: 'item' }, picture, make('h3', { textContent: name }), make('p', { className: 'hint', textContent: owned ? 'Yours' : '\u00a0' }), button);
 }
 
 function show(shop) {
 	$('sign-in').hidden = shop.coins !== null;
 	$('coins').textContent = shop.coins === null ? '' : `${shop.coins} coins`;
-	for (const kind of ['wings', 'pet']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
+	for (const kind of ['wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
 }
 run(async () => show(await call('shop')));
