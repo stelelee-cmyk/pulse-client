@@ -77,13 +77,17 @@ function row(player, main) {
 		} });
 		return make('label', { className: 'tick' }, box, label);
 	};
+	const plus = Object.assign($('plus').cloneNode(true), { id: '', value: player.plus, disabled: locked, onchange: async () => {
+		if (!await change({ plus: Number(plus.value) })) plus.value = player.plus;
+	} });
+	plus.setAttribute('aria-label', 'Pulse+');
 	const note = make('input', { value: player.note, maxLength: 100, disabled: locked, onchange: () => change({ note: note.value }) });
 	note.setAttribute('aria-label', 'For');
 	const until = make('input', { type: 'date', value: toInput(player.expires), disabled: locked || player.main, onchange: () => change({ expires: fromInput(until.value) }) });
 	until.setAttribute('aria-label', 'Works until, empty means forever');
 	const text = player.key
 		? make('button', { type: 'button', className: 'key', title: 'Copy', textContent: player.key, onclick: ({ currentTarget }) => copy(currentTarget, player.key) })
-		: player.main ? 'Main owner key' : 'Hidden';
+		: make('small', { textContent: player.main ? 'Main owner key' : 'Hidden' });
 
 	const state = stateOf(player);
 	const bad = { off: 'Turned off', over: 'Expired' }[state];
@@ -91,7 +95,7 @@ function row(player, main) {
 	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: locked || !player.linked, onclick: () => change({ unlink: true }) });
 	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: locked || player.main, onclick: () => change({ revoked: !player.revoked }) });
 	const cells = [make('span', {}, note, text), make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
-		make('span', {}, tick('owner', 'Owner icon', locked), tick('admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
+		make('span', {}, plus, tick('admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
 	return make('tr', {}, ...cells.map((cell) => make('td', {}, cell)));
 }
 
@@ -185,7 +189,7 @@ $('create').onsubmit = (event) => {
 	event.preventDefault();
 	run(async () => {
 		const p_count = Number($('count').value);
-		const answer = await call('panel_create', { p_note: $('note').value, p_expires: fromInput($('until').value), p_owner: $('owner').checked, p_admin: $('admin').checked, p_count });
+		const answer = await call('panel_create', { p_note: $('note').value, p_expires: fromInput($('until').value), p_plus: Number($('plus').value), p_admin: $('admin').checked, p_count });
 		$('fresh').querySelector('pre').textContent = answer.players.slice(0, p_count).map((player) => player.key).join('\n'); // the newest are first
 		$('fresh').hidden = false;
 		$('admin').checked = false; // the next keys do not get the panel by accident

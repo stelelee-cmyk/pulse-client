@@ -63,7 +63,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 table { width: 100%; border-collapse: collapse; }
 th { padding: 0 .7rem .5rem 0; color: var(--muted); font-size: .8rem; font-weight: 500; text-align: left; white-space: nowrap; }
 td { padding: .55rem .7rem .55rem 0; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
-td input:not([type=checkbox]) { height: 2.3rem; }
+td input:not([type=checkbox]), td select { height: 2.3rem; }
 td:first-child input { width: 100%; min-width: 9rem; }
 td .quiet { height: 2.1rem; }
 .buttons { display: inline-grid; gap: .3rem; }

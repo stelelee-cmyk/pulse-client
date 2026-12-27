@@ -13,7 +13,7 @@ function show(me) {
 	$('enter').hidden = true;
 	$('profile').hidden = false;
 	$('name').textContent = me.name ?? 'No name yet';
-	$('kind').textContent = [me.owner && 'Owner', me.name ? (me.premium ? 'Microsoft account' : 'Offline account') : 'Add an account in the launcher'].filter(Boolean).join('  ·  ');
+	$('kind').textContent = [me.plus && `Pulse${'+'.repeat(me.plus)}`, me.name ? (me.premium ? 'Microsoft account' : 'Offline account') : 'Add an account in the launcher'].filter(Boolean).join('  ·  ');
 	drawFace(me.skin);
 	const left = me.expires && Math.ceil((me.expires - Date.now()) / 86_400_000), over = me.expires && me.expires <= Date.now();
 	$('license').className = me.revoked || over ? 'bad' : '';

@@ -71,5 +71,6 @@ footer { padding: 1.2rem var(--side) 1.4rem; color: rgb(217 222 255 / .7); font-
 .picture { display: flex; align-items: center; height: 7.5rem; }
 .picture img { width: 5.5rem; image-rendering: pixelated; }
 .picture .left { transform: scaleX(-1); }
+.picture.plus img { width: auto; height: 4rem; image-rendering: auto; }
 .picture.pet { overflow: hidden; width: 5rem; height: 5rem; margin: 1.25rem 0; border-radius: .5rem; }
 .picture.pet img { flex: none; width: 20rem; max-width: none; margin: 10rem 0 0 -5rem; }
