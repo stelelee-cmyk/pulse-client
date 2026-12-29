@@ -8,17 +8,19 @@
 	<title>Pulse Client owner panel</title>
 	<link rel="icon" href="../img/icon.png">
 	<!-- Change v with every new version: otherwise browsers mix the new page with the old script. -->
-	<link rel="stylesheet" href="owner.css?v=1.14">
-	<script src="owner.js?v=1.14" defer></script>
+	<link rel="stylesheet" href="../header.css?v=1.19">
+	<link rel="stylesheet" href="owner.css?v=1.19">
+	<script src="owner.js?v=1.19" defer></script>
 </head>
 <body>
 	<header>
-		<p id="wordmark"><span>PULSE</span>CLIENT</p>
+		<a id="brand" href="../"><img src="../img/icon.png" alt="">Pulse Client</a>
 		<button type="button" id="leave" class="quiet" hidden>Sign out</button>
 	</header>
 
 	<form id="enter">
 		<h1>Owner panel</h1>
+		<p class="hint">This browser remembers the key until you press Sign out.</p>
 		<label for="key">Your key</label>
 		<div class="row">
 			<input id="key" type="password" required pattern="[ -~]+" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX">
@@ -115,10 +117,10 @@
 				<h1>Players and coins</h1>
 				<input id="find-player" type="search" placeholder="Search player" aria-label="Search player">
 			</div>
-			<p class="hint">Type how many coins the player should have and press Set. Everything they bought stays theirs.</p>
+			<p class="hint">Verified gives the player the <img src="../img/verified.png" alt="blue badge"> before the name. In Cosmetics they choose whether others see it, the Pulse icon or both. For coins type how many the player should have and press Set: everything they bought stays theirs.</p>
 			<div class="scroll">
 				<table>
-					<thead><tr><th>Player</th><th>For</th><th>Last online</th><th>Coins</th></tr></thead>
+					<thead><tr><th>Player</th><th>For</th><th>Last online</th><th>Badge</th><th>Coins</th></tr></thead>
 					<tbody id="list-players"></tbody>
 				</table>
 			</div>

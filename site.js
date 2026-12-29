@@ -1,5 +1,5 @@
 'use strict';
-// For the profile and the requests. The page itself has no rights: the database checks the key and the secret with every call (supabase/schema.sql).
+// For all pages. A page itself has no rights: the database checks the key and the secret with every call (supabase/schema.sql).
 const API = 'https://gvetwdnorcqzvhczekbh.supabase.co/rest/v1/rpc/';
 const PUBLIC_KEY = 'sb_publishable_rsHSOPosQBoauOJvse5Cmg_CjJ9HLpf';
 const $ = (id) => document.getElementById(id);
@@ -9,8 +9,8 @@ const make = (tag, props, ...children) => {
 	return element;
 };
 const day = new Intl.DateTimeFormat('en', { dateStyle: 'long' });
-/** The license key, the same one as in the owner panel; forgotten when the tab is closed. */
-const licenseKey = () => sessionStorage.getItem('pulse-key');
+/** The license key. The browser remembers it until the player signs out. */
+const licenseKey = () => localStorage.getItem('pulse-key');
 
 async function call(name, body = {}, key = licenseKey()) {
 	const headers = { apikey: PUBLIC_KEY, 'content-type': 'application/json', ...(key && { 'x-pulse-key': key }) };

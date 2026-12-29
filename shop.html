@@ -6,7 +6,7 @@
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
 	<title>Shop - Pulse Client</title>
 	<meta name="description" content="Pulse+, emotes, wings, pets and hats for Pulse Client, for coins that you get by playing.">
-	<meta name="theme-color" content="#0a0c14">
+	<meta name="theme-color" content="#05060a">
 	<link rel="icon" href="img/icon.png">
 	<link rel="stylesheet" href="header.css">
 	<link rel="stylesheet" href="pages.css">
@@ -15,37 +15,45 @@
 </head>
 <body>
 	<header>
-		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
-		<nav aria-label="Main menu">
-			<a href="./">Home</a>
-			<a href="requests.html">Get a key</a>
+		<a id="brand" href="./"><img src="img/icon.png" alt="">Pulse Client</a>
+		<nav id="menu" aria-label="Main menu">
+			<a href="./#mods">Features</a>
 			<a href="shop.html" aria-current="page">Shop</a>
+			<a href="requests.html">Get a key</a>
 			<a href="profile.html">Profile</a>
 		</nav>
-		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+		<a id="download" href="./#get">Download</a>
 	</header>
 
 	<main>
+		<section class="band">
+			<h1>Shop</h1>
+			<p>You get one coin for every minute in the game. What you buy is at once in the launcher and in the game, under Cosmetics. Only players with Pulse Client see it.</p>
+			<b id="coins"></b>
+			<p id="sign-in">To see your coins and buy, <a href="profile.html">sign in with your license key</a>.</p>
+		</section>
+		<nav id="kinds" aria-label="Shop"><a href="#plus-title">Pulse+</a><a href="#emote-title">Emotes</a><a href="#wings-title">Wings</a><a href="#pet-title">Pets</a><a href="#hat-title">Hats</a></nav>
 		<p id="error" role="alert"></p>
-		<section class="box" id="shop">
-			<div class="row"><h1>Shop</h1><b id="coins"></b></div>
-			<p class="hint">You get one coin for every minute in the game. What you buy is at once in the launcher and in the game, under Cosmetics. Only players with Pulse Client see it.</p>
-			<p id="sign-in" class="hint">To see your coins and buy, <a href="profile.html">sign in with your license key</a>.</p>
-			<h2>Pulse+</h2>
+		<section id="shop">
+			<h2 id="plus-title">Pulse+</h2>
 			<p class="hint">Your own icon before your name, in the game and in the launcher: everybody with Pulse Client sees it, and each of the three levels adds a plus. With any level you also get GIF capes: upload a GIF in the launcher, or put on a cape that moves from the gallery.</p>
 			<div class="items" id="plus"></div>
-			<h2>Emotes</h2>
+			<h2 id="emote-title">Emotes</h2>
 			<p class="hint">Dances with music. Put them on your wheel in the game: hold B, and then right click.</p>
 			<div class="items" id="emote"></div>
-			<h2>Wings</h2>
+			<h2 id="wings-title">Wings</h2>
 			<div class="items" id="wings"></div>
-			<h2>Pets</h2>
+			<h2 id="pet-title">Pets</h2>
 			<div class="items" id="pet"></div>
-			<h2>Hats</h2>
+			<h2 id="hat-title">Hats</h2>
 			<div class="items" id="hat"></div>
 		</section>
 	</main>
 
-	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+	<footer>
+		<p>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</p>
+		<nav aria-label="Client"><h2>Client</h2><a href="./#get">Download</a><a href="./#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
+		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Shop</a><a href="profile.html">Profile</a></nav>
+	</footer>
 </body>
 </html>

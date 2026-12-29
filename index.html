@@ -3,68 +3,129 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'">
 	<title>Pulse Client</title>
-	<meta name="description" content="A Minecraft 1.21.11 client for Windows: your own HUD, free skins and capes, friends, emotes and FPS mods already inside.">
-	<meta name="theme-color" content="#0a0c14">
+	<meta name="description" content="A Minecraft client for Windows with its own HUD, free skins and capes, emotes, friends and a phone in the game. FPS mods are already inside.">
+	<meta name="theme-color" content="#05060a">
 	<link rel="icon" href="img/icon.png">
 	<link rel="stylesheet" href="header.css">
 	<link rel="stylesheet" href="style.css">
+	<script src="site.js" defer></script>
+	<script src="home.js" defer></script>
 </head>
 <body>
 	<header>
-		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
-		<nav aria-label="Main menu">
-			<a href="./" aria-current="page">Home</a>
-			<a href="requests.html">Get a key</a>
+		<a id="brand" href="./" aria-current="page"><img src="img/icon.png" alt="">Pulse Client</a>
+		<nav id="menu" aria-label="Main menu">
+			<a href="#mods">Features</a>
 			<a href="shop.html">Shop</a>
+			<a href="requests.html">Get a key</a>
 			<a href="profile.html">Profile</a>
 		</nav>
-		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+		<a id="download" href="#get">Download</a>
 	</header>
 
 	<main>
-		<article id="home">
-			<h1>Pulse Client</h1>
-			<p>Minecraft 1.21.11 for Windows with your own HUD, free skins and capes, friends, emotes and FPS mods already inside. You need a license key to start: <a href="requests.html">ask for one here</a>.</p>
-		</article>
-		<article id="character">
-			<h2>Character</h2>
-			<p>Upload a skin and a cape, or pick from what others wear. Everybody with Pulse Client sees them, on offline accounts too.</p>
-			<img src="img/character.webp" width="1600" height="1067" loading="lazy" alt="Character page in the launcher with a 3D player, skins and capes">
-		</article>
+		<section id="hero">
+			<h1><img src="img/logo.webp" width="1024" height="424" alt="Pulse Client"></h1>
+			<p>Minecraft for Windows with your own HUD, free skins and capes, emotes, friends and a phone in the game. FPS mods are already inside.</p>
+			<div class="get">
+				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe">Rust download <small>11 MB, uses WebView2 from Windows</small></a>
+				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe">Normal download <small>117 MB, everything is in the package</small></a>
+			</div>
+			<p>You need a license key to start: <a href="requests.html">ask for one here</a>.</p>
+		</section>
+
+		<nav id="tiles" aria-label="What is inside">
+			<a href="#mods"><img src="img/tile-campfire.webp" alt=""><small>One menu</small><b>Over 50 mods</b></a>
+			<a href="#cosmetics"><img src="img/tile-islands.webp" alt=""><small>Skins, capes and wings</small><b>Your own look</b></a>
+			<a href="#phone"><img src="img/tile-canyon.webp" alt=""><small>Calls and messages</small><b>A phone in the game</b></a>
+			<a href="#launcher"><img src="img/tile-aurora.webp" alt=""><small>From 1.7.10 to the newest</small><b>Every version</b></a>
+		</nav>
+
 		<article id="mods">
-			<h2>Mod menu</h2>
-			<p>Opens with Right Shift. Every mod has its own page with size, colors, frame and keys, and you can save a profile for every way you play. All settings of the game and your resource packs are there too.</p>
-			<img src="img/mods.webp" width="1600" height="887" loading="lazy" alt="Mod menu in the game with cards for FPS, CPS, Keystrokes and other mods">
+			<img src="img/mods.webp" width="1360" height="767" loading="lazy" alt="Mod menu in the game: cards with FPS, CPS, Keystrokes and other mods, groups, search and profiles">
+			<div>
+				<h2>All mods in one menu</h2>
+				<p>Right Shift opens it. Every mod has its own page with size, colors, frame and keys, and you can save a profile for every way you play. All settings of the game and your resource packs are there too.</p>
+			</div>
+		</article>
+		<article id="cosmetics">
+			<img src="img/cosmetics.webp" width="1600" height="1067" loading="lazy" alt="Cosmetics in the launcher: a 3D player with wings, a pet and a hat, and more of them to choose from">
+			<div>
+				<h2>Skins and capes are free</h2>
+				<p>Use any picture as your cape, or take one from the gallery. Wings, pets, hats and emotes are in the <a href="shop.html">shop</a> for coins, and every minute in the game is one coin. Everybody with Pulse Client sees them, on offline accounts too.</p>
+			</div>
+		</article>
+		<article id="phone">
+			<img src="img/phone.webp" width="1497" height="1067" loading="lazy" alt="The phone in the game: messages and a voice message from a friend, in front of the world">
+			<div>
+				<h2>A phone in your pocket</h2>
+				<p>Call your friends, send messages and pictures, take photos, and open the map, your worlds and your music. It works on every server, because it goes through Pulse Client.</p>
+			</div>
+		</article>
+		<article id="servers">
+			<img src="img/join.webp" width="1414" height="797" loading="lazy" alt="On the way to a server: its icon, name, players and ping, and how far the connection is">
+			<div>
+				<h2>Servers with a face</h2>
+				<p>While you join, you see who is there, the ping and how far the connection is. Every server in your list has its own picture, and you can invite a friend into your singleplayer world.</p>
+			</div>
 		</article>
 		<article id="hud">
-			<h2>HUD and F3</h2>
-			<p>Drag the counters, minimap, music, hotbar, hearts and player list wherever you want. F3 has its own color, size and lines too.</p>
-			<img src="img/hud.webp" width="1600" height="887" loading="lazy" alt="HUD editor in the game: every part of the screen has a frame and can be dragged">
+			<img src="img/hud.webp" width="1600" height="902" loading="lazy" alt="HUD editor in the game: every part of the screen has a frame and can be dragged">
+			<div>
+				<h2>Your HUD, your F3</h2>
+				<p>Drag the counters, minimap, music, hotbar, hearts and player list wherever you want. F3 has its own color, size and lines too.</p>
+			</div>
 		</article>
 		<article id="launcher">
-			<h2>Launcher</h2>
-			<p>Every version from 1.7.10 to the newest, with the background, logo and colors of Pulse. Modrinth mods and resource packs in one click, Microsoft or offline login. The mod menu, HUD and emotes work in 1.21.11.</p>
 			<img src="img/launcher.webp" width="1600" height="1067" loading="lazy" alt="Pulse launcher with the Launch button, version cards and friends on the side">
+			<div>
+				<h2>One launcher for every version</h2>
+				<p>From 1.7.10 to the newest one, with mods and resource packs from Modrinth in one click, and with Microsoft or offline login. It updates itself. The mod menu, HUD, phone and emotes work in 1.21.11.</p>
+			</div>
 		</article>
 
-		<div id="downloads">
-			<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe" aria-describedby="rust-size">Rust download</a>
-			<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe" aria-describedby="plain-size">Normal download</a>
-			<p id="rust-size">11 MB. Uses WebView2 from Windows.</p>
-			<p id="plain-size">117 MB. Everything is in the package.</p>
-		</div>
+		<section id="more" aria-labelledby="more-title">
+			<h2 id="more-title">Also inside</h2>
+			<ul>
+				<li><img src="img/mods/minimap.png" alt="" loading="lazy"><b>Minimap</b>With a big map of your world</li>
+				<li><img src="img/mods/waypoints.png" alt="" loading="lazy"><b>Waypoints</b>Save places and find them</li>
+				<li><img src="img/mods/music.png" alt="" loading="lazy"><b>Music</b>Spotify, with your playlists</li>
+				<li><img src="img/mods/emotes.png" alt="" loading="lazy"><b>Emotes</b>Dances with music, on a wheel</li>
+				<li><img src="img/mods/zoom.png" alt="" loading="lazy"><b>Zoom</b>Closer with the mouse wheel</li>
+				<li><img src="img/mods/freelook.png" alt="" loading="lazy"><b>Freelook</b>Look around while you walk</li>
+				<li><img src="img/mods/keystrokes.png" alt="" loading="lazy"><b>Keystrokes</b>WASD, mouse and space</li>
+				<li><img src="img/mods/saturation.png" alt="" loading="lazy"><b>Saturation</b>What your food really gives</li>
+				<li><img src="img/mods/armor_status.png" alt="" loading="lazy"><b>Armor Status</b>Durability of your gear</li>
+				<li><img src="img/mods/shulker_preview.png" alt="" loading="lazy"><b>Shulker Preview</b>See inside without opening</li>
+				<li><img src="img/mods/motion_blur.png" alt="" loading="lazy"><b>Motion Blur</b>Smooth trails when you move</li>
+				<li><img src="img/mods/performance.png" alt="" loading="lazy"><b>FPS mods</b>Sodium and Lithium</li>
+			</ul>
+		</section>
 
-		<fieldset id="cards">
-			<legend>What is inside</legend>
-			<label><input type="radio" name="view" value="home" checked><img src="img/campfire.webp" alt=""><span>Home</span></label>
-			<label><input type="radio" name="view" value="character"><img src="img/character.webp" alt=""><span>Character</span></label>
-			<label><input type="radio" name="view" value="mods"><img src="img/mods.webp" alt=""><span>Mod menu</span></label>
-			<label><input type="radio" name="view" value="hud"><img src="img/hud.webp" alt=""><span>HUD and F3</span></label>
-			<label><input type="radio" name="view" value="launcher"><img src="img/launcher.webp" alt=""><span>Launcher</span></label>
-		</fieldset>
+		<section id="news" aria-labelledby="news-title" hidden>
+			<h2 id="news-title">News</h2>
+			<div></div>
+		</section>
+
+		<section id="get">
+			<img src="img/icon.png" alt="">
+			<div>
+				<h2>Get Pulse Client</h2>
+				<p>For Windows 10 and 11. Install it, type your license key once, and play.</p>
+			</div>
+			<div class="get">
+				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe">Rust download <small>11 MB</small></a>
+				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe">Normal download <small>117 MB</small></a>
+			</div>
+		</section>
 	</main>
 
-	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+	<footer>
+		<p>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</p>
+		<nav aria-label="Client"><h2>Client</h2><a href="#get">Download</a><a href="#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
+		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Shop</a><a href="profile.html">Profile</a></nav>
+	</footer>
 </body>
 </html>

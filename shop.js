@@ -13,8 +13,8 @@ function item({ id, kind, name, price, owned }, shop) {
 			show(await call('shop'));
 		}
 	}, button);
-	const picture = make('span', { className: `picture ${kind}` });
-	for (const side of kind === 'wings' ? ['left', 'right'] : [kind]) picture.append(make('img', { src: `img/cosmetics/${id}.png`, alt: '', className: side }));
+	const image = (className) => make('img', { src: `img/cosmetics/${id}.png`, alt: '', loading: 'lazy', className });
+	const picture = make('span', { className: `picture ${kind}` }, ...(kind === 'wings' ? [image('left'), image('right')] : [kind === 'pet' ? make('i', {}, image('')) : image('')]));
 	return make('article', { className: 'item' }, picture, make('h3', { textContent: name }), make('p', { className: 'hint', textContent: owned ? 'Yours' : early ? 'After the level before it' : '\u00a0' }), button);
 }
 

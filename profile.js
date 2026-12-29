@@ -12,7 +12,8 @@ function drawFace(png) {
 function show(me) {
 	$('enter').hidden = true;
 	$('profile').hidden = false;
-	$('name').textContent = me.name ?? 'No name yet';
+	const icon = (file, name) => make('img', { src: `img/${file}.png`, alt: name, title: name });
+	$('name').replaceChildren(me.name ?? 'No name yet', ...(me.plus && me.badge !== 'verified' ? [icon(`cosmetics/plus${me.plus}`, `Pulse${'+'.repeat(me.plus)}`)] : []), ...(['both', 'verified'].includes(me.badge) ? [icon('verified', 'Verified')] : []));
 	$('kind').textContent = [me.plus && `Pulse${'+'.repeat(me.plus)}`, me.name ? (me.premium ? 'Microsoft account' : 'Offline account') : 'Add an account in the launcher'].filter(Boolean).join('  ·  ');
 	drawFace(me.skin);
 	const left = me.expires && Math.ceil((me.expires - Date.now()) / 86_400_000), over = me.expires && me.expires <= Date.now();
@@ -30,12 +31,12 @@ $('enter').onsubmit = (event) => {
 	const key = $('key').value.trim();
 	run(async () => {
 		show(await call('account', {}, key));
-		sessionStorage.setItem('pulse-key', key);
+		localStorage.setItem('pulse-key', key);
 		$('key').value = '';
 	}, event.submitter);
 };
 $('leave').onclick = () => {
-	sessionStorage.removeItem('pulse-key');
+	localStorage.removeItem('pulse-key');
 	location.reload();
 };
 if (licenseKey()) run(async () => show(await call('account')));

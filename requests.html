@@ -6,7 +6,7 @@
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
 	<title>Get a key - Pulse Client</title>
 	<meta name="description" content="Ask for a Pulse Client license key and read what others asked.">
-	<meta name="theme-color" content="#0a0c14">
+	<meta name="theme-color" content="#05060a">
 	<link rel="icon" href="img/icon.png">
 	<link rel="stylesheet" href="header.css">
 	<link rel="stylesheet" href="pages.css">
@@ -15,22 +15,26 @@
 </head>
 <body>
 	<header>
-		<p id="wordmark"><a href="./"><span>PULSE</span>CLIENT</a></p>
-		<nav aria-label="Main menu">
-			<a href="./">Home</a>
-			<a href="requests.html" aria-current="page">Get a key</a>
+		<a id="brand" href="./"><img src="img/icon.png" alt="">Pulse Client</a>
+		<nav id="menu" aria-label="Main menu">
+			<a href="./#mods">Features</a>
 			<a href="shop.html">Shop</a>
+			<a href="requests.html" aria-current="page">Get a key</a>
 			<a href="profile.html">Profile</a>
 		</nav>
-		<a id="account" href="profile.html" title="Profile" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></a>
+		<a id="download" href="./#get">Download</a>
 	</header>
 
 	<main>
+		<section class="band">
+			<h1>Get a key</h1>
+			<p>Pulse Client is free, but you need a license key. Write a request, and when the owner approves it, open this page in the same browser: your key is here.</p>
+		</section>
 		<p id="error" role="alert"></p>
 		<section id="board">
 			<form id="ask" class="box">
-				<h1>Ask for a license key</h1>
-				<p class="hint">Everybody can read what you write, so leave out your e-mail, phone and passwords. When the owner approves it, open this page in the same browser and your key is here.</p>
+				<h2>Your request</h2>
+				<p class="hint">Everybody can read what you write, so leave out your e-mail, phone and passwords.</p>
 				<label>Minecraft name <input id="nick" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" autocomplete="off"></label>
 				<label>Why would you like to play with Pulse Client? <textarea id="text" required minlength="10" maxlength="1000" rows="4"></textarea></label>
 				<button class="primary">Send</button>
@@ -52,6 +56,10 @@
 		</section>
 	</main>
 
-	<footer>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</footer>
+	<footer>
+		<p>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</p>
+		<nav aria-label="Client"><h2>Client</h2><a href="./#get">Download</a><a href="./#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
+		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Shop</a><a href="profile.html">Profile</a></nav>
+	</footer>
 </body>
 </html>

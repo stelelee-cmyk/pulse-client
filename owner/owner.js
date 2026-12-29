@@ -8,7 +8,8 @@ const make = (tag, props, ...children) => {
 	element.append(...children);
 	return element;
 };
-let key = sessionStorage.getItem('pulse-key'); // forgotten when the tab is closed
+/** The browser remembers the key until "Sign out". Whoever signed in on the profile page with a key that opens the panel is already in. */
+let key = localStorage.getItem('pulse-owner-key') ?? localStorage.getItem('pulse-key');
 
 async function call(name, body = {}) {
 	const headers = { apikey: PUBLIC_KEY, 'content-type': 'application/json', 'x-pulse-key': key };
@@ -54,7 +55,15 @@ async function copy(button, text) {
 const stateOf = (player) => (player.revoked ? 'off' : player.expires && player.expires < Date.now() ? 'over' : player.linked ? 'works' : 'unused');
 const presence = (player) => (player.playing ? 'Playing now' : player.online ? 'Online' : player.seen ? `Last online ${ago(player.seen)}` : 'Never online');
 
-/** One player with their coins. */
+/** A switch for one right of the player. */
+function tick(player, name, label, disabled) {
+	const box = make('input', { type: 'checkbox', checked: player[name], disabled, onchange: async () => {
+		if (!await run(() => call('panel_change', { p_id: player.id, p_changes: { [name]: box.checked } }))) box.checked = player[name]; // never shows a right that was not really changed
+	} });
+	return make('label', { className: 'tick' }, box, label);
+}
+
+/** One player with their badge and coins. */
 function wallet(player, main) {
 	const locked = player.admin && !main;
 	const coins = make('input', { type: 'number', min: 0, max: 1_000_000, step: 1, required: true, value: player.coins, disabled: locked });
@@ -64,19 +73,13 @@ function wallet(player, main) {
 		if (await run(() => call('panel_change', { p_id: player.id, p_changes: { coins: coins.valueAsNumber } }))) $('done').textContent = `${player.name} now has ${coins.value} coins.`;
 	} }, coins, make('button', { className: 'primary', textContent: 'Set', disabled: locked }));
 	const status = make('span', { textContent: presence(player), className: player.online ? 'good' : '' });
-	return make('tr', {}, ...[player.name, player.note, status, form].map((cell) => make('td', {}, cell)));
+	return make('tr', {}, ...[player.name, player.note, status, tick(player, 'verified', 'Verified', locked), form].map((cell) => make('td', {}, cell)));
 }
 
 /** One key. `main`: this is the main owner key, the only one that changes who has the panel. */
 function row(player, main) {
 	const locked = player.admin && !main;
 	const change = (p_changes) => run(() => call('panel_change', { p_id: player.id, p_changes }));
-	const tick = (name, label, disabled) => {
-		const box = make('input', { type: 'checkbox', checked: player[name], disabled, onchange: async () => {
-			if (!await change({ [name]: box.checked })) box.checked = player[name]; // never shows a right that was not really changed
-		} });
-		return make('label', { className: 'tick' }, box, label);
-	};
 	const plus = Object.assign($('plus').cloneNode(true), { id: '', value: player.plus, disabled: locked, onchange: async () => {
 		if (!await change({ plus: Number(plus.value) })) plus.value = player.plus;
 	} });
@@ -95,7 +98,7 @@ function row(player, main) {
 	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: locked || !player.linked, onclick: () => change({ unlink: true }) });
 	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: locked || player.main, onclick: () => change({ revoked: !player.revoked }) });
 	const cells = [make('span', {}, note, text), make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
-		make('span', {}, plus, tick('admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
+		make('span', {}, plus, tick(player, 'verified', 'Verified', locked), tick(player, 'admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
 	return make('tr', {}, ...cells.map((cell) => make('td', {}, cell)));
 }
 
@@ -120,7 +123,7 @@ function draw() {
 	const keys = players.filter((player) => has('find-key', player.note, player.name, player.key) && (!$('state').value || stateOf(player) === $('state').value));
 	$('list').replaceChildren(...or(keys.map((player) => row(player, main)), 'No such keys.', 5));
 	const found = people.filter((player) => has('find-player', player.note, player.name)).sort((a, b) => b.online - a.online || a.name.localeCompare(b.name));
-	$('list-players').replaceChildren(...or(found.map((player) => wallet(player, main)), 'No such players.', 4));
+	$('list-players').replaceChildren(...or(found.map((player) => wallet(player, main)), 'No such players.', 5));
 
 	const numbers = [['Online now', people.filter((player) => player.online).length, 'coins'], ['Playing now', people.filter((player) => player.playing).length, 'coins'], ['Players', people.length, 'coins'],
 		['Working keys', players.filter((player) => stateOf(player) === 'works').length, 'keys'], ['Keys not used yet', players.filter((player) => stateOf(player) === 'unused').length, 'keys'], ['Requests waiting', waiting, 'requests']];
@@ -173,12 +176,12 @@ $('enter').onsubmit = async (event) => {
 	event.preventDefault();
 	key = $('key').value.trim();
 	if (!await run(() => call('panel'))) return;
-	sessionStorage.setItem('pulse-key', key);
+	localStorage.setItem('pulse-owner-key', key);
 	$('key').value = '';
 	showRequests().catch((error) => { $('error').textContent = error.message; });
 };
 $('leave').onclick = () => {
-	sessionStorage.removeItem('pulse-key');
+	for (const name of ['pulse-owner-key', 'pulse-key']) if (localStorage.getItem(name) === key) localStorage.removeItem(name);
 	location.reload();
 };
 
