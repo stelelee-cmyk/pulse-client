@@ -66,9 +66,9 @@ time { margin-left: .5rem; color: var(--muted); font-size: .82rem; }
 #more { margin-top: 1rem; }
 @media (max-width: 860px) { #board { grid-template-columns: minmax(0, 1fr); } }
 
-/* --- shop --- */
+/* --- Store --- */
 #coins { padding: .4rem 1.1rem; border-radius: 2rem; background: rgb(255 200 61 / .16); color: var(--gold); font-size: 1.2rem; }
-#coins:empty { display: none; }
+#coins:empty, #have:empty { display: none; }
 #kinds { position: sticky; top: 4.6rem; z-index: 5; display: flex; gap: .6rem; overflow-x: auto; margin: 0 calc(var(--side) * -1); padding: .8rem var(--side); background: #0a0c14; }
 #kinds a { flex: none; padding: .45rem 1.2rem; border-radius: .6rem; background: rgb(255 255 255 / .07); color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap; }
 #kinds a:hover { background: var(--blue); color: #fff; }
@@ -77,18 +77,66 @@ time { margin-left: .5rem; color: var(--muted); font-size: .82rem; }
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
 .item { display: grid; align-content: end; justify-items: center; padding: 0 1.1rem 1.1rem; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); text-align: center; transition: border-color .15s, translate .15s; }
 .item:hover { border-color: rgb(110 162 255 / .7); translate: 0 -3px; }
-.item h3 { margin-top: .9rem; color: #fff; font-size: 1.1rem; font-weight: 600; }
+.item h3 { margin-top: .9rem; color: #fff; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
 .item .hint { margin: 0 0 .7rem; }
 .item button { width: 100%; }
+main .item button { padding-inline: .3rem; white-space: nowrap; }
 .picture { display: flex; align-items: center; justify-content: center; justify-self: stretch; height: 10rem; margin: 0 -1.1rem; background: radial-gradient(circle at 50% 60%, rgb(74 98 255 / .5), rgb(74 98 255 / .08) 75%); }
 .picture img { width: 6.5rem; image-rendering: pixelated; }
 .picture .left { transform: scaleX(-1); }
 .picture.emote { background: radial-gradient(circle at 50% 60%, rgb(190 90 255 / .45), rgb(190 90 255 / .07) 75%); }
-.picture.plus { background: radial-gradient(circle at 50% 60%, rgb(255 200 61 / .45), rgb(255 200 61 / .07) 75%); }
-.picture.plus img { width: auto; height: 4.6rem; image-rendering: auto; }
+.picture.plus, .picture.cape { height: 8rem; background: radial-gradient(circle at 50% 60%, rgb(220 85 255 / .3), rgb(220 85 255 / .05) 75%); }
+.picture.plus img { width: auto; height: 4rem; image-rendering: auto; }
+.picture.cape { height: 13rem; }
+.picture.cape img { width: 6.6rem; border-radius: .3rem; box-shadow: 0 .4rem 1.4rem rgb(0 0 0 / .5); image-rendering: auto; }
 /* of a pet only the face, which is one part of its texture */
 .picture.pet i { overflow: hidden; width: 6rem; height: 6rem; border-radius: .7rem; }
 .picture.pet img { width: 24rem; max-width: none; margin: -6rem 0 0 -6rem; }
-#plus { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+#more-capes { display: block; margin: 1.2rem auto 0; }
+
+/* Pulse+: the player with the name and the tiles around them */
+#pulse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: 1.4rem; padding: clamp(1.2rem, 2.6vw, 2.6rem) clamp(1.2rem, 2.6vw, 2.6rem) 0; border: 1px solid rgb(220 85 255 / .3); border-radius: 1.4rem; background: #13141a; }
+#pulse > :first-child { padding-bottom: clamp(1.2rem, 2.6vw, 2.6rem); }
+#pulse h2 { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
+#pulse p { margin-top: .8rem; }
+#plus { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.4rem; }
+#plus .item { padding-inline: .7rem; background: #22232c; }
+#show { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-self: end; height: 32rem; overflow: hidden; padding-inline: 1.6rem; }
+.steps { z-index: 1; display: grid; align-content: space-evenly; }
+.step { display: grid; align-content: center; justify-items: center; gap: .6rem; width: 6.4rem; height: 6.2rem; border-radius: 1.1rem; background: #22232c; font-size: .9rem; font-weight: 600; white-space: nowrap; rotate: -5deg; transition: scale .15s; }
+.step:nth-child(even) { rotate: 4deg; }
+.step:hover { scale: 1.08; }
+@media (min-width: 501px) { /* the middle ones are further out */
+	.steps:first-child .step:is(:nth-child(2), :nth-child(3)) { translate: -1.4rem; }
+	.steps:last-child .step:is(:nth-child(2), :nth-child(3)) { translate: 1.4rem; }
+}
+.step i { position: relative; width: 2.7rem; height: 2.7rem; }
+.step i::before, .step i::after { content: ""; position: absolute; inset: 37% 0; border-radius: 1rem; background: currentColor; }
+.step i::after { rotate: 90deg; }
+#stage { position: relative; perspective: 60rem; }
+#tag { position: absolute; top: .6rem; left: 50%; z-index: 1; max-width: 100%; margin: 0; padding: .2rem .9rem; overflow: hidden; border-radius: .3rem; background: rgb(0 0 0 / .8); color: #fff; font-size: 1.35rem; font-weight: 600; text-overflow: ellipsis; translate: -50%; white-space: nowrap; }
+#tag img { height: 1.5rem; margin-right: .5rem; vertical-align: -.25rem; }
+/* one em is one pixel of the skin; the edge cuts the legs */
+#figure { position: absolute; top: 5rem; left: 50%; width: 0; font-size: 1.2rem; transform: rotateX(-7deg) rotateY(-24deg); }
+#figure, #figure div { transform-style: preserve-3d; }
+#figure :is(div, i) { position: absolute; }
+#figure i { background-size: 64em auto; image-rendering: pixelated; }
+
+@media (max-width: 1100px) { #pulse { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { #kinds { top: 0; } #shop h2 { scroll-margin-top: 5rem; } }
-@media (max-width: 500px) { .items, #plus { grid-template-columns: repeat(2, minmax(0, 1fr)); } .picture { height: 8rem; } .picture img { width: 4.6rem; } }
+@media (max-width: 500px) {
+	.items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.picture { height: 8rem; }
+	.picture:not(.cape) img { width: 4.6rem; }
+	#plus { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+	#plus .item { padding: 0 .4rem .5rem; align-content: start; }
+	#plus h3 { font-size: .9rem; white-space: nowrap; }
+	#plus button { font-size: .8rem; }
+	.picture.plus { height: 6rem; margin-inline: -.4rem; }
+	.picture.plus img { height: 2.6rem; }
+	#show { height: 24rem; margin-inline: -1.2rem; padding-inline: .9rem; }
+	.step { width: 4.6rem; height: 4.6rem; font-size: .7rem; }
+	.step i { width: 1.9rem; height: 1.9rem; }
+	#tag { font-size: 1.05rem; }
+	#figure { font-size: .95rem; }
+}

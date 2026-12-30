@@ -9,6 +9,8 @@ const make = (tag, props, ...children) => {
 	return element;
 };
 const day = new Intl.DateTimeFormat('en', { dateStyle: 'long' });
+/** Our sign as a picture: white, or with Pulse+ violet and with a plus in the color of its months. The same is in launcher/ui/app.js. */
+const sign = (color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${color ? 102 : 90} 90" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 47h20l10 32L50 6l12 41h22" stroke="${color ? '#dc55ff' : '#fff'}" stroke-width="11"/>${color ? `<path d="M85 6v22M74 17h22" stroke="${color}" stroke-width="10"/>` : ''}</svg>`)}`;
 /** The license key. The browser remembers it until the player signs out. */
 const licenseKey = () => localStorage.getItem('pulse-key');
 

@@ -4,21 +4,21 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
-	<title>Shop - Pulse Client</title>
-	<meta name="description" content="Pulse+, emotes, wings, pets and hats for Pulse Client, for coins that you get by playing.">
+	<title>Store - Pulse Client</title>
+	<meta name="description" content="Pulse+, capes, emotes, wings, pets and hats for Pulse Client, for coins that you get by playing.">
 	<meta name="theme-color" content="#05060a">
 	<link rel="icon" href="img/icon.png">
-	<link rel="stylesheet" href="header.css?v=1.19">
-	<link rel="stylesheet" href="pages.css?v=1.19">
-	<script src="site.js?v=1.19" defer></script>
-	<script src="shop.js?v=1.19" defer></script>
+	<link rel="stylesheet" href="header.css?v=1.20">
+	<link rel="stylesheet" href="pages.css?v=1.20">
+	<script src="site.js?v=1.20" defer></script>
+	<script src="shop.js?v=1.20" defer></script>
 </head>
 <body>
 	<header>
 		<a id="brand" href="./"><img src="img/icon.png" alt="">Pulse Client</a>
 		<nav id="menu" aria-label="Main menu">
 			<a href="./#mods">Features</a>
-			<a href="shop.html" aria-current="page">Shop</a>
+			<a href="shop.html" aria-current="page">Store</a>
 			<a href="requests.html">Get a key</a>
 			<a href="profile.html">Profile</a>
 		</nav>
@@ -27,19 +27,34 @@
 
 	<main>
 		<section class="band">
-			<h1>Shop</h1>
+			<h1>Store</h1>
 			<p>You get one coin for every minute in the game. What you buy is at once in the launcher and in the game, under Cosmetics. Only players with Pulse Client see it.</p>
 			<b id="coins"></b>
 			<p id="sign-in">To see your coins and buy, <a href="profile.html">sign in with your license key</a>.</p>
 		</section>
-		<nav id="kinds" aria-label="Shop"><a href="#plus-title">Pulse+</a><a href="#emote-title">Emotes</a><a href="#wings-title">Wings</a><a href="#pet-title">Pets</a><a href="#hat-title">Hats</a></nav>
+		<nav id="kinds" aria-label="Store"><a href="#plus-title">Pulse+</a><a href="#cape-title">Capes</a><a href="#emote-title">Emotes</a><a href="#wings-title">Wings</a><a href="#pet-title">Pets</a><a href="#hat-title">Hats</a></nav>
 		<p id="error" role="alert"></p>
 		<section id="shop">
-			<h2 id="plus-title">Pulse+</h2>
-			<p class="hint">Your own icon before your name, in the game and in the launcher: everybody with Pulse Client sees it, and each of the three levels adds a plus. With any level you also get GIF capes: upload a GIF in the launcher, or put on a cape that moves from the gallery.</p>
-			<div class="items" id="plus"></div>
+			<div id="pulse">
+				<div>
+					<h2 id="plus-title">Pulse+</h2>
+					<p>The icon before your name is violet and has a plus. Everybody with Pulse Client sees it, and with the months the plus gets new colors.</p>
+					<p>You wear GIF capes. You make your own capes in the launcher and sell them here, and the coins are yours.</p>
+					<p id="have" class="hint"></p>
+					<div class="items" id="plus"></div>
+				</div>
+				<div id="show" role="group" aria-label="The color of the plus by months">
+					<div class="steps"></div>
+					<div id="stage"><p id="tag"></p><div id="figure" aria-hidden="true"></div></div>
+					<div class="steps"></div>
+				</div>
+			</div>
+			<h2 id="cape-title">Capes</h2>
+			<p class="hint">By us and by players. The ones that move are for players with Pulse+.</p>
+			<div class="items" id="cape"></div>
+			<button type="button" id="more-capes" class="quiet" hidden>Show more</button>
 			<h2 id="emote-title">Emotes</h2>
-			<p class="hint">Dances with music. Put them on your wheel in the game: hold B, and then right click.</p>
+			<p class="hint">Dances with music. Put them on your wheel in the game: hold B, and then press Equip Emotes.</p>
 			<div class="items" id="emote"></div>
 			<h2 id="wings-title">Wings</h2>
 			<div class="items" id="wings"></div>
@@ -53,7 +68,7 @@
 	<footer>
 		<p>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</p>
 		<nav aria-label="Client"><h2>Client</h2><a href="./#get">Download</a><a href="./#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
-		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Shop</a><a href="profile.html">Profile</a></nav>
+		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Store</a><a href="profile.html">Profile</a></nav>
 	</footer>
 </body>
 </html>

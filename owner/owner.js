@@ -36,6 +36,7 @@ async function run(action) {
 // --- dates: a key works until the end of the chosen day, in the time zone of the owner ---
 const toInput = (time) => (time ? new Intl.DateTimeFormat('sv').format(new Date(time)) : ''); // Swedish dates are YYYY-MM-DD
 const fromInput = (text) => (text ? new Date(`${text}T23:59:59`).toISOString() : null);
+const day = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 function ago(time) {
@@ -76,14 +77,23 @@ function wallet(player, main) {
 	return make('tr', {}, ...[player.name, player.note, status, tick(player, 'verified', 'Verified', locked), form].map((cell) => make('td', {}, cell)));
 }
 
+/** Pulse+ for so many months from today. The color of the plus comes from them. */
+const MONTHS = { 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year', 24: '2 years', 48: '4 years', 1200: 'Forever' };
+const months = () => Object.entries(MONTHS).map(([value, textContent]) => make('option', { value, textContent }));
+$('plus').append(...months());
+function plusOf(player, disabled, change) {
+	const now = !player.color ? 'No Pulse+' : player.plus_until && player.plus < 1200 ? `Pulse+ until ${day.format(player.plus_until)}` : 'Pulse+ forever';
+	const plus = make('select', { disabled, onchange: async () => {
+		if (!await change({ plus: Number(plus.value) })) plus.value = '';
+	} }, make('option', { value: '', textContent: now }), ...(player.color ? [make('option', { value: 0, textContent: 'Take it away' })] : []), ...months());
+	plus.setAttribute('aria-label', 'Pulse+, from today');
+	return plus;
+}
+
 /** One key. `main`: this is the main owner key, the only one that changes who has the panel. */
 function row(player, main) {
 	const locked = player.admin && !main;
 	const change = (p_changes) => run(() => call('panel_change', { p_id: player.id, p_changes }));
-	const plus = Object.assign($('plus').cloneNode(true), { id: '', value: player.plus, disabled: locked, onchange: async () => {
-		if (!await change({ plus: Number(plus.value) })) plus.value = player.plus;
-	} });
-	plus.setAttribute('aria-label', 'Pulse+');
 	const note = make('input', { value: player.note, maxLength: 100, disabled: locked, onchange: () => change({ note: note.value }) });
 	note.setAttribute('aria-label', 'For');
 	const until = make('input', { type: 'date', value: toInput(player.expires), disabled: locked || player.main, onchange: () => change({ expires: fromInput(until.value) }) });
@@ -98,7 +108,7 @@ function row(player, main) {
 	const unlink = make('button', { type: 'button', className: 'quiet', textContent: 'Unlink PC', title: 'The key can then be used on another PC', disabled: locked || !player.linked, onclick: () => change({ unlink: true }) });
 	const off = make('button', { type: 'button', className: 'quiet', textContent: player.revoked ? 'Turn on' : 'Turn off', disabled: locked || player.main, onclick: () => change({ revoked: !player.revoked }) });
 	const cells = [make('span', {}, note, text), make('span', {}, player.name ?? 'Nobody', status), make('span', {}, until, make('small', { textContent: player.expires ? '' : 'Forever' })),
-		make('span', {}, plus, tick(player, 'verified', 'Verified', locked), tick(player, 'admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
+		make('span', {}, plusOf(player, locked, change), tick(player, 'verified', 'Verified', locked), tick(player, 'admin', 'Owner panel', !main || player.main)), make('span', { className: 'buttons' }, unlink, off)];
 	return make('tr', {}, ...cells.map((cell) => make('td', {}, cell)));
 }
 
@@ -154,7 +164,7 @@ async function showRequests(next = 0) {
 	else $('list-requests').append(...rows);
 	$('older').hidden = requests.length < 20;
 }
-$('older').onclick = () => showRequests(page + 1).catch((error) => { $('error').textContent = error.message; });
+$('older').onclick = () => load(() => showRequests(page + 1));
 
 function request({ id, name, body, status, created, replies }) {
 	const act = (p_action, p_expires = null) => run(async () => {
@@ -172,13 +182,28 @@ function request({ id, name, body, status, created, replies }) {
 		make('div', { className: 'row' }, ...(status === 'approved' ? [] : [time, approve, decline]), answer, remove));
 }
 
+// --- capes of players ---
+async function showCapes(change) {
+	const capes = await (change ? call('panel_cape', change) : call('panel_capes'));
+	$('list-capes').replaceChildren(...(capes.length ? capes.map(cape) : ['No player sells a cape.']));
+}
+const cape = ({ hash, name, price, preview, blocked, by, sold }) => make('article', { className: 'cape' }, make('img', { src: `data:image/jpeg;base64,${preview}`, alt: '' }), make('b', { textContent: name }), make('small', { textContent: `By ${by}, ${price} coins, sold ${sold}` }),
+	make('button', { type: 'button', className: 'quiet', textContent: blocked ? 'Allow again' : 'Take down', onclick: () => load(() => showCapes({ p_hash: hash, p_blocked: !blocked })) }));
+
+const load = (action) => action().catch((error) => { $('error').textContent = error.message; });
+/** What is not in the answer of panel(). */
+function showRest() {
+	load(showRequests);
+	load(showCapes);
+}
+
 $('enter').onsubmit = async (event) => {
 	event.preventDefault();
 	key = $('key').value.trim();
 	if (!await run(() => call('panel'))) return;
 	localStorage.setItem('pulse-owner-key', key);
 	$('key').value = '';
-	showRequests().catch((error) => { $('error').textContent = error.message; });
+	showRest();
 };
 $('leave').onclick = () => {
 	for (const name of ['pulse-owner-key', 'pulse-key']) if (localStorage.getItem(name) === key) localStorage.removeItem(name);
@@ -205,4 +230,4 @@ $('set-discord').onsubmit = (event) => {
 	run(() => call('panel_discord', { p_id: $('discord-id').value }));
 };
 
-if (key) run(() => call('panel')).then((ok) => ok && showRequests().catch((error) => { $('error').textContent = error.message; }));
+if (key) run(() => call('panel')).then((ok) => ok && showRest());

@@ -1,26 +1,93 @@
 'use strict';
-function item({ id, kind, name, price, owned }, shop) {
-	const worn = shop[kind] === id, kept = owned && { emote: 'In the game: B', plus: 'Always on' }[kind];
-	const early = kind === 'plus' && !owned && shop.items.find((level) => level.kind === kind && !level.owned).id !== id; // every level needs the one before
-	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || kept || early || !owned && (shop.coins ?? 0) < price });
-	button.textContent = worn ? 'You wear this' : kept || (owned ? 'Put on' : `${price} coins`);
+/** What is worn only in the launcher or in the game. */
+const ELSEWHERE = { emote: 'In the game: B', cape: 'Put it on in the launcher' };
+const plural = (number, thing) => `${number} ${thing}${number === 1 ? '' : 's'}`;
+let shop, me, capes = [];
+
+// --- the player with the plus ---
+/** Parts of the player down to the hips: width, height, depth, the corners on the skin of the part and of its outer layer, and the middle of the part in pixels from the top of the head. The same as in launcher/ui/character.js. */
+const PARTS = (arm) => [[8, 8, 8, [0, 0], [32, 0], [0, 4], 0.5], [8, 12, 4, [16, 16], [16, 32], [0, 14], 0.25], [arm, 12, 4, [40, 16], [40, 32], [-4 - arm / 2, 14], 0.25], [arm, 12, 4, [32, 48], [48, 48], [4 + arm / 2, 14], 0.25], [4, 12, 4, [0, 16], [0, 32], [-2, 26], 0.25], [4, 12, 4, [16, 48], [0, 48], [2, 26], 0.25]];
+function box(skin, [w, h, d], [u, v], [x, y], grow) {
+	const sides = [[u + d, v + d, w, h, `translateZ(${d / 2}em)`], [u + 2 * d + w, v + d, w, h, `rotateY(180deg) translateZ(${d / 2}em)`], [u, v + d, d, h, `rotateY(-90deg) translateZ(${w / 2}em)`],
+		[u + d + w, v + d, d, h, `rotateY(90deg) translateZ(${w / 2}em)`], [u + d, v, w, d, `rotateX(90deg) translateZ(${h / 2}em)`], [u + d + w, v, w, d, `rotateX(-90deg) scaleY(-1) translateZ(${h / 2}em)`]];
+	const element = make('div', {}, ...sides.map(([left, top, width, height, transform]) => {
+		const side = make('i');
+		Object.assign(side.style, { width: `${width}em`, height: `${height}em`, margin: `${-height / 2}em ${-width / 2}em`, transform, backgroundImage: `url("${skin}")`, backgroundPosition: `${-left}em ${-top}em` });
+		return side;
+	}));
+	Object.assign(element.style, { left: `${x}em`, top: `${y}em`, transform: `scale3d(${1 + 2 * grow / w}, ${1 + 2 * grow / h}, ${1 + 2 * grow / d})` });
+	return element;
+}
+function showPlayer() {
+	const skin = me?.skin ? `data:image/png;base64,${me.skin}` : 'img/skin.png';
+	$('figure').replaceChildren(...PARTS(me?.slim ? 3 : 4).flatMap(([w, h, d, inner, outer, middle, grow]) => [box(skin, [w, h, d], inner, middle, 0), box(skin, [w, h, d], outer, middle, grow)]));
+	$('tag').replaceChildren(make('img', { alt: '' }), me?.name ?? 'Your name');
+}
+const showColor = (color) => { $('tag').firstChild.src = sign(color); };
+
+/** A tile for every color: the mouse or a click shows it before the name. */
+function showColors({ colors, color }) {
+	showColor(color ?? colors[0].color);
+	const tiles = colors.map((step) => {
+		const tile = make('button', { type: 'button', className: 'step' }, make('i'), plural(step.months, 'month'));
+		tile.style.color = step.color;
+		tile.onmouseenter = tile.onclick = () => showColor(step.color);
+		return tile;
+	});
+	const [left, right] = document.querySelectorAll('.steps');
+	left.replaceChildren(...tiles.filter((_, i) => i % 2 === 0));
+	right.replaceChildren(...tiles.filter((_, i) => i % 2));
+}
+
+// --- what is for sale ---
+function picture({ id, kind, months, preview }) {
+	const image = (src, className = '') => make('img', { src, alt: '', loading: 'lazy', className }), file = `img/cosmetics/${id}.png`;
+	if (kind === 'plus') return [image(sign(shop.colors.findLast((step) => step.months <= (shop.color ? shop.months : 0) + months).color))];
+	if (kind === 'cape') return [image(`data:image/jpeg;base64,${preview}`)];
+	if (kind === 'wings') return [image(file, 'left'), image(file)];
+	return [kind === 'pet' ? make('i', {}, image(file)) : image(file)];
+}
+function item(thing) {
+	const { id, kind, name, price, owned, by, live } = thing, worn = shop[kind] === id;
+	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || owned && kind in ELSEWHERE || !owned && (shop.coins ?? 0) < price });
+	button.textContent = worn ? 'You wear this' : !owned ? plural(price, 'coin') : ELSEWHERE[kind] ?? 'Put on';
 	button.onclick = () => run(async () => {
 		if (!owned) {
-			if (!confirm(`Buy ${name} for ${price} coins?`)) return;
-			show(await call('buy', { p_item: id }));
+			if (!confirm(`Buy ${kind === 'plus' ? 'Pulse+ for ' : ''}${name} for ${plural(price, 'coin')}?`)) return;
+			const next = await call('buy', { p_item: id, p_price: price });
+			capes = capes.map((cape) => (cape.hash === id ? { ...cape, owned: true } : cape));
+			show(next);
 		} else {
 			await call('equip', { p_kind: kind, p_item: id });
 			show(await call('shop'));
 		}
 	}, button);
-	const image = (className) => make('img', { src: `img/cosmetics/${id}.png`, alt: '', loading: 'lazy', className });
-	const picture = make('span', { className: `picture ${kind}` }, ...(kind === 'wings' ? [image('left'), image('right')] : [kind === 'pet' ? make('i', {}, image('')) : image('')]));
-	return make('article', { className: 'item' }, picture, make('h3', { textContent: name }), make('p', { className: 'hint', textContent: owned ? 'Yours' : early ? 'After the level before it' : '\u00a0' }), button);
+	return make('article', { className: 'item' }, make('span', { className: `picture ${kind}` }, ...picture(thing)), make('h3', { textContent: name }), make('p', { className: 'hint', textContent: [owned && 'Yours', by && `By ${by}`, live && 'GIF'].filter(Boolean).join(', ') || '\u00a0' }), button);
 }
 
-function show(shop) {
+const showCapes = () => $('cape').replaceChildren(...capes.map((cape) => item({ ...cape, id: cape.hash, kind: 'cape' })));
+function show(next) {
+	shop = next;
 	$('sign-in').hidden = shop.coins !== null;
-	$('coins').textContent = shop.coins === null ? '' : `${shop.coins} coins`;
-	for (const kind of ['plus', 'emote', 'wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map((entry) => item(entry, shop)));
+	$('coins').textContent = shop.coins === null ? '' : plural(shop.coins, 'coin');
+	$('have').textContent = !shop.color ? '' : shop.until ? `You have Pulse+ until ${day.format(shop.until)}.` : 'You have Pulse+ forever.';
+	showColors(shop);
+	for (const kind of ['plus', 'emote', 'wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map(item));
+	showCapes();
 }
-run(async () => show(await call('shop')));
+async function moreCapes() {
+	const next = await call('market', { p_page: capes.length / 24, p_previews: true });
+	capes.push(...next);
+	$('more-capes').hidden = next.length < 24;
+	showCapes();
+}
+$('more-capes').onclick = ({ currentTarget }) => run(moreCapes, currentTarget);
+showPlayer();
+run(async () => {
+	show(await call('shop'));
+	await moreCapes();
+	if (shop.coins === null) return;
+	me = await call('account');
+	showPlayer();
+	showColors(shop);
+});

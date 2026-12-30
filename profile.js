@@ -12,16 +12,16 @@ function drawFace(png) {
 function show(me) {
 	$('enter').hidden = true;
 	$('profile').hidden = false;
-	const icon = (file, name) => make('img', { src: `img/${file}.png`, alt: name, title: name });
-	$('name').replaceChildren(me.name ?? 'No name yet', ...(me.plus && me.badge !== 'verified' ? [icon(`cosmetics/plus${me.plus}`, `Pulse${'+'.repeat(me.plus)}`)] : []), ...(['both', 'verified'].includes(me.badge) ? [icon('verified', 'Verified')] : []));
-	$('kind').textContent = [me.plus && `Pulse${'+'.repeat(me.plus)}`, me.name ? (me.premium ? 'Microsoft account' : 'Offline account') : 'Add an account in the launcher'].filter(Boolean).join('  ·  ');
+	const icon = (src, name) => make('img', { src, alt: name, title: name });
+	$('name').replaceChildren(me.name ?? 'No name yet', ...(me.badge === 'verified' ? [] : [icon(sign(me.color), me.color ? 'Pulse+' : 'Pulse Client')]), ...(me.badge === 'pulse' ? [] : [icon('img/verified.png', 'Verified')]));
+	$('kind').textContent = [me.color && 'Pulse+', me.name ? (me.premium ? 'Microsoft account' : 'Offline account') : 'Add an account in the launcher'].filter(Boolean).join('  ·  ');
 	drawFace(me.skin);
 	const left = me.expires && Math.ceil((me.expires - Date.now()) / 86_400_000), over = me.expires && me.expires <= Date.now();
 	$('license').className = me.revoked || over ? 'bad' : '';
 	$('state').textContent = me.revoked ? 'Turned off by the owner' : over ? 'Expired' : 'Your license works';
 	$('until').textContent = !me.expires ? 'Forever' : `${over ? 'Until' : 'Expires'} ${day.format(me.expires)}`;
 	$('left').textContent = !me.expires || me.revoked ? '' : over ? 'Ask the owner for a new one.' : left === 1 ? 'Less than a day left' : `${left} days left`;
-	const facts = [['Key since', day.format(me.created)], ['PC', me.linked ? 'Linked to your PC' : 'Not used yet'], ['Last online', me.seen ? day.format(me.seen) : 'Never'], ['Friends', me.friends], ['Coins', me.coins ?? 0]];
+	const facts = [['Key since', day.format(me.created)], ['PC', me.linked ? 'Linked to your PC' : 'Not used yet'], ['Last online', me.seen ? day.format(me.seen) : 'Never'], ['Friends', me.friends], ['Coins', me.coins ?? 0], ['Pulse+', !me.color ? 'Not now' : me.until ? `Until ${day.format(me.until)}` : 'Forever']];
 	$('facts').replaceChildren(...facts.map(([name, value]) => make('div', {}, make('dt', { textContent: name }), make('dd', { textContent: value }))));
 	$('panel').hidden = !me.admin;
 }
