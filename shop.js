@@ -86,6 +86,7 @@ showPlayer();
 run(async () => {
 	show(await call('shop'));
 	await moreCapes();
+	document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the capes came later and pushed the opened section down
 	if (shop.coins === null) return;
 	me = await call('account');
 	showPlayer();
