@@ -8,135 +8,104 @@
 	<title>Pulse Client owner panel</title>
 	<link rel="icon" href="../img/icon.png?v=1.23">
 	<!-- Change v with every new version: otherwise browsers mix the new page with the old script. -->
-	<link rel="stylesheet" href="../header.css?v=1.20">
-	<link rel="stylesheet" href="owner.css?v=1.20">
-	<script src="owner.js?v=1.20" defer></script>
+	<link rel="stylesheet" href="../header.css?v=1.24">
+	<link rel="stylesheet" href="../pages.css?v=1.24">
+	<link rel="stylesheet" href="owner.css?v=1.24">
+	<script src="../site.js?v=1.24" defer></script>
+	<script src="owner.js?v=1.24" defer></script>
 </head>
 <body>
 	<header>
-		<a id="brand" href="../"><img src="../img/icon.png?v=1.23" alt="">Pulse Client</a>
-		<button type="button" id="leave" class="quiet" hidden>Sign out</button>
+		<a id="brand" href="../"><img src="../img/emblem.svg" alt="">Pulse Client<small>Owner panel</small></a>
+		<span id="online" hidden><i></i><span></span></span>
+		<button type="button" class="icon" id="theme" aria-label="Light or dark"></button>
+		<button type="button" id="new" hidden>New key</button>
+		<button type="button" id="leave" hidden>Sign out</button>
 	</header>
 
-	<form id="enter">
-		<h1>Owner panel</h1>
-		<p class="hint">This browser remembers the key until you press Sign out.</p>
-		<label for="key">Your key</label>
-		<div class="row">
-			<input id="key" type="password" required pattern="[ -~]+" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX">
-			<button class="primary">Open</button>
-		</div>
-	</form>
-
-	<p id="error" role="alert"></p>
-	<p id="done" role="status"></p>
+	<main id="door">
+		<form id="enter" class="box">
+			<h1>Owner panel</h1>
+			<p class="hint">This browser remembers the key until you press Sign out.</p>
+			<label for="key">Your key</label>
+			<div class="row">
+				<input id="key" type="password" required pattern="[ -~]+" autocomplete="off" placeholder="PULSE-XXXXX-XXXXX-XXXXX-XXXXX">
+				<button class="primary">Open</button>
+			</div>
+			<p id="error" role="alert"></p>
+		</form>
+	</main>
 
 	<div id="panel" hidden>
-		<nav aria-label="Owner panel">
-			<a href="#overview">Overview</a>
-			<h2>Licenses</h2>
-			<a href="#keys">License keys</a>
-			<a href="#requests">Requests <b id="waiting" hidden></b></a>
-			<h2>Players</h2>
-			<a href="#coins">Players and coins</a>
-			<a href="#capes">Capes in the Store</a>
-			<h2>Settings</h2>
-			<a href="#discord">Discord activity</a>
-		</nav>
+		<nav id="pages" aria-label="Owner panel"></nav>
 		<main>
-		<div data-page="overview">
-			<section>
+			<div data-page="overview">
 				<h1>Overview</h1>
 				<div id="numbers"></div>
-			</section>
-			<section>
-				<h2>Expires in the next 7 days</h2>
-				<div id="soon"></div>
-			</section>
-		</div>
-
-		<div data-page="keys">
-		<form id="create">
-			<h1>New license key</h1>
-			<div class="row">
-				<label>For <input id="note" maxlength="100" placeholder="Who gets it" autocomplete="off"></label>
-				<label>Works until <input id="until" type="date"></label>
-				<div id="presets" role="group" aria-label="Works for">
-					<button type="button" class="quiet" data-days="1">1 day</button>
-					<button type="button" class="quiet" data-days="7">7 days</button>
-					<button type="button" class="quiet" data-days="30">30 days</button>
-					<button type="button" class="quiet" data-days="365">1 year</button>
-					<button type="button" class="quiet" data-days="">Forever</button>
+				<div id="charts">
+					<section class="box wide"><h2>Players per day</h2><div id="days"></div></section>
+					<section class="box"><h2>Online now</h2><div id="here"></div></section>
+					<section class="box"><h2>License keys</h2><div id="keys"></div><h2>Expires in 7 days</h2><div id="soon"></div></section>
+					<section class="box"><h2>Time in the game</h2><div id="hours"></div></section>
+					<section class="box"><h2>Popular in the Store</h2><div id="popular"></div></section>
 				</div>
-				<label>How many <input id="count" type="number" min="1" max="50" value="1" required></label>
-				<label>Pulse+
-					<select id="plus"><option value="0">None</option></select>
-				</label>
-				<label class="check" id="give" hidden title="Makes and changes keys like you, but cannot give the panel to others"><input id="admin" type="checkbox"> Owner panel access</label>
-				<button class="primary">Generate</button>
 			</div>
-			<div id="fresh" hidden>
-				<pre></pre>
-				<button type="button" class="quiet">Copy</button>
-			</div>
-		</form>
 
-		<section aria-labelledby="keys-title">
-			<div class="top">
-				<h2 id="keys-title">License keys</h2>
-				<input id="find-key" type="search" placeholder="Search name or key" aria-label="Search name or key">
-				<select id="state" aria-label="Show">
-					<option value="">All keys</option>
-					<option value="works">Working</option>
-					<option value="unused">Not used yet</option>
-					<option value="over">Expired</option>
-					<option value="off">Turned off</option>
-				</select>
+			<div data-page="players">
+				<div class="top"><h1>Players and keys</h1><input id="find" type="search" placeholder="Search a name, note or key" aria-label="Search a name, note or key"></div>
+				<div id="filters" role="group" aria-label="Show"></div>
+				<section class="box">
+					<table>
+						<thead><tr id="columns"></tr></thead>
+						<tbody id="list"></tbody>
+					</table>
+					<button type="button" id="more" class="quiet">Show more</button>
+				</section>
 			</div>
-			<div class="scroll">
-				<table>
-					<thead><tr><th>For, and the key</th><th>Player</th><th>Works until</th><th>Rights</th><th></th></tr></thead>
-					<tbody id="list"></tbody>
-				</table>
-			</div>
-		</section>
-		</div>
 
-		<section data-page="requests">
-			<h1>Requests for keys</h1>
-			<div id="list-requests"></div>
-			<button type="button" id="older" class="quiet" hidden>Older ones</button>
-		</section>
-
-		<section data-page="coins">
-			<div class="top">
-				<h1>Players and coins</h1>
-				<input id="find-player" type="search" placeholder="Search player" aria-label="Search player">
+			<div data-page="requests">
+				<h1>Requests for keys</h1>
+				<div id="requests"></div>
+				<button type="button" id="older" class="quiet" hidden>Older ones</button>
 			</div>
-			<p class="hint">Verified gives the player the <img src="../img/verified.png" alt="blue badge"> before the name. In Cosmetics they choose whether others see it, the Pulse icon or both. For coins type how many the player should have and press Set: everything they bought stays theirs.</p>
-			<div class="scroll">
-				<table>
-					<thead><tr><th>Player</th><th>For</th><th>Last online</th><th>Badge</th><th>Coins</th></tr></thead>
-					<tbody id="list-players"></tbody>
-				</table>
-			</div>
-		</section>
 
-		<section data-page="capes">
-			<h1>Capes in the Store</h1>
-			<p class="hint">These are from players. Nobody can buy or wear a cape that you take down, until you allow it again.</p>
-			<div id="list-capes"></div>
-		</section>
-
-		<form id="set-discord" data-page="discord">
-			<h1>Discord activity</h1>
-			<p class="hint">Make an application called <b>Pulse Client</b> on <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers</a> and paste its Application ID here. Discord then shows "Playing Pulse Client" for everybody.</p>
-			<div class="row">
-				<input id="discord-id" aria-label="Application ID" inputmode="numeric" placeholder="Application ID" autocomplete="off">
-				<button class="primary">Save</button>
+			<div data-page="capes">
+				<h1>Capes of players</h1>
+				<p class="hint">Players sell these in the Store. Nobody can buy or wear a cape that you take down, until you allow it again.</p>
+				<div id="capes" class="items"></div>
 			</div>
-		</form>
+
+			<div data-page="settings">
+				<h1>Settings</h1>
+				<form id="set-discord" class="box">
+					<h2>Discord activity</h2>
+					<p class="hint">Make an application called <b>Pulse Client</b> on <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers</a> and paste its Application ID here. Discord then shows "Playing Pulse Client" for everybody.</p>
+					<div class="row"><input id="discord" aria-label="Application ID" inputmode="numeric" placeholder="Application ID" autocomplete="off"><button class="primary">Save</button></div>
+				</form>
+				<section class="box"><h2>Who has this panel</h2><p class="hint" id="who-hint"></p><div id="staff"></div></section>
+			</div>
 		</main>
 	</div>
+
+	<!-- one player, at the right edge -->
+	<dialog id="card" aria-labelledby="card-name"></dialog>
+
+	<dialog id="create" aria-labelledby="create-title">
+		<form>
+			<div class="top"><h2 id="create-title">New license key</h2><button type="button" class="close" aria-label="Close"></button></div>
+			<label>Who gets it <input id="note" maxlength="100" autocomplete="off"></label>
+			<fieldset id="time"><legend>Works for</legend></fieldset>
+			<label id="other" hidden>Works until <input id="until" type="date"></label>
+			<fieldset id="plus"><legend>Pulse+</legend></fieldset>
+			<label>How many keys <input id="count" type="number" min="1" max="50" value="1" required></label>
+			<label class="switch" id="give"><input id="admin" type="checkbox" role="switch"><span>Opens this panel<small>Makes and changes keys like you, but cannot give the panel to others.</small></span></label>
+			<div id="fresh" hidden><pre></pre><button type="button" class="quiet">Copy</button></div>
+			<button class="primary">Generate</button>
+		</form>
+	</dialog>
+
+	<dialog id="sure"><form method="dialog"><p></p><div class="row"><button class="danger" value="yes"></button><button class="quiet" value="no">Cancel</button></div></form></dialog>
+	<div id="says" role="status" popover="manual"></div>
+	<div id="tip" hidden></div>
 </body>
 </html>

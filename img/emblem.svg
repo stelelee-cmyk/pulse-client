@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fff">
+	<title>Pulse Client</title>
+	<defs><path id="star" d="M0-20Q3.4-3.4 20 0Q3.4 3.4 0 20Q-3.4 3.4-20 0Q-3.4-3.4 0-20z"/></defs>
+	<path d="M61 357V186Q61 146 89.3 117.7L128.7 78.3Q157 50 197 50H315Q355 50 383.3 78.3L422.7 117.7Q451 146 451 186V357" fill="none" stroke="#fff" stroke-width="23"/>
+	<path d="M96 366L172.9 241Q176 236 179.4 241L210.6 287Q214 292 216.1 286.4L273.9 133.6Q276 128 279 133.2L414 366z"/>
+	<path d="M285.8 117A62 62 0 1 1 348 224.3z"/>
+	<path d="M25 366H487V378H462V390H487V402H440V414H400V426H418V438H350V450H366V462H316V474H196V462H170V450H112V438H130V426H60V414H92V402H38V390H58V378H25zM25 414h21v12h-21zM452 426h28v12h-28zM376 450h22v12h-22z"/>
+	<use href="#star" transform="translate(124 160)"/>
+	<use href="#star" transform="translate(196 108) scale(.75)"/>
+	<use href="#star" transform="translate(108 258) scale(.65)"/>
+	<use href="#star" transform="translate(190 186) scale(.6)"/>
+	<use href="#star" transform="translate(405 152) scale(.65)"/>
+	<use href="#star" transform="translate(410 258) scale(.7)"/>
+</svg>

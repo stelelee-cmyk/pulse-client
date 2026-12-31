@@ -3,37 +3,28 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com https://gvetwdnorcqzvhczekbh.supabase.co; base-uri 'none'">
 	<title>Pulse Client</title>
 	<meta name="description" content="A Minecraft client for Windows with its own HUD, skins, capes, emotes, friends and a phone in the game. FPS mods are already inside.">
-	<meta name="theme-color" content="#05060a">
+	<meta name="theme-color" content="#070505">
 	<link rel="icon" href="img/icon.png?v=1.23">
-	<link rel="stylesheet" href="header.css?v=1.20">
-	<link rel="stylesheet" href="style.css?v=1.20">
-	<script src="site.js?v=1.20" defer></script>
-	<script src="home.js?v=1.20" defer></script>
+	<link rel="stylesheet" href="header.css?v=1.24">
+	<link rel="stylesheet" href="style.css?v=1.24">
+	<script src="site.js?v=1.24" defer></script>
+	<script src="home.js?v=1.24" defer></script>
 </head>
 <body>
-	<header>
-		<a id="brand" href="./" aria-current="page"><img src="img/icon.png?v=1.23" alt="">Pulse Client</a>
-		<nav id="menu" aria-label="Main menu">
-			<a href="#mods">Features</a>
-			<a href="shop.html">Store</a>
-			<a href="requests.html">Get a key</a>
-			<a href="profile.html">Profile</a>
-		</nav>
-		<a id="download" href="#get">Download</a>
-	</header>
+	<script src="header.js?v=1.24"></script>
 
 	<main>
 		<section id="hero">
-			<h1><img src="img/logo.webp" width="1024" height="424" alt="Pulse Client"></h1>
-			<p>Minecraft for Windows with your own HUD, skins, capes, emotes, friends and a phone in the game. FPS mods are already inside.</p>
+			<img src="img/emblem.svg" alt="">
+			<h1>Pulse Client</h1>
+			<p>Your own look, HUD and friends for Minecraft!</p>
 			<div class="get">
-				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe">Rust download <small>11 MB, uses WebView2 from Windows</small></a>
-				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe">Normal download <small>117 MB, everything is in the package</small></a>
+				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 16v3.5h16V16"/></svg>Download</a>
+				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 16v3.5h16V16"/></svg>Rust Download</a>
 			</div>
-			<p>You need a license key to start: <a href="requests.html">ask for one here</a>.</p>
 		</section>
 
 		<nav id="tiles" aria-label="What is inside">
@@ -116,23 +107,32 @@
 			<div></div>
 		</section>
 
+		<section id="staff" aria-labelledby="staff-title">
+			<h2 id="staff-title">Staff</h2>
+			<ul>
+				<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg><b>Stele</b>Developer</li>
+				<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5h17L22 7l-5.5 4L12 4.5 7.5 11 2 7z"/></svg><b>Umbrella</b>Owner</li>
+			</ul>
+		</section>
+
 		<section id="get">
-			<img src="img/icon.png?v=1.23" alt="">
+			<img src="img/emblem.svg" alt="">
 			<div>
 				<h2>Get Pulse Client</h2>
-				<p>For Windows 10 and 11. Install it, type your license key once, and play.</p>
+				<p>For Windows 10 and 11. Install it, type your license key once, and play. No key yet? <a href="requests.html">Ask for one here</a>.</p>
 			</div>
 			<div class="get">
-				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe">Rust download <small>11 MB</small></a>
-				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe">Normal download <small>117 MB</small></a>
+				<a href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Setup.exe">Download <small>117 MB, everything inside</small></a>
+				<a class="rust" href="https://github.com/stelelee-cmyk/pulse-client/releases/latest/download/PulseClient-Rust-Setup.exe">Rust Download <small>11 MB, uses WebView2</small></a>
 			</div>
 		</section>
 	</main>
 
 	<footer>
 		<p>Pulse Client is not an official Minecraft product and is not connected with Mojang or Microsoft.</p>
-		<nav aria-label="Client"><h2>Client</h2><a href="#get">Download</a><a href="#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
+		<nav aria-label="Client"><h2>Client</h2><a href="./#get">Download</a><a href="./#mods">Features</a><a href="https://github.com/stelelee-cmyk/pulse-client/releases">All versions</a></nav>
 		<nav aria-label="Players"><h2>Players</h2><a href="requests.html">Get a key</a><a href="shop.html">Store</a><a href="profile.html">Profile</a></nav>
+		<nav aria-label="Partners"><h2>Partners</h2><a href="https://nuga.bitpair.dev/">Nuga Development</a><a href="https://chokydev.github.io/">chokydev</a></nav>
 	</footer>
 </body>
 </html>

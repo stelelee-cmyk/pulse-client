@@ -40,10 +40,18 @@ function showColors({ colors, color }) {
 }
 
 // --- what is for sale ---
-function picture({ id, kind, months, preview }) {
+function picture({ id, kind, name, months, preview, live, by }) {
 	const image = (src, className = '') => make('img', { src, alt: '', loading: 'lazy', className }), file = `img/cosmetics/${id}.png`;
 	if (kind === 'plus') return [image(sign(shop.colors.findLast((step) => step.months <= (shop.color ? shop.months : 0) + months).color))];
-	if (kind === 'cape') return [image(`data:image/jpeg;base64,${preview}`)];
+	if (kind === 'cape') {
+		const still = `data:image/jpeg;base64,${preview}`;
+		if (!live || by !== 'Pulse') return [image(still)];
+		// a film: its pictures are one under another; without it the cape does not move
+		const film = image(`img/capes/live/${name.toLowerCase().replaceAll(' ', '_')}.jpg`, 'film');
+		film.onload = () => film.style.setProperty('--pictures', Math.round(film.naturalHeight * 5 / film.naturalWidth / 8));
+		film.onerror = () => film.replaceWith(image(still));
+		return [make('i', { style: `background-image: url("${still}")` }, film)];
+	}
 	if (kind === 'wings') return [image(file, 'left'), image(file)];
 	return [kind === 'pet' ? make('i', {}, image(file)) : image(file)];
 }

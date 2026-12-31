@@ -38,3 +38,9 @@ async function run(action, button) {
 	}
 	if (button) button.disabled = false;
 }
+
+/** At the top of every page: how many play or have the launcher open right now. Without an answer there is no number. */
+call('players_online', {}, null).then((count) => {
+	$('online').lastElementChild.textContent = `${count.toLocaleString('en')} online`;
+	$('online').hidden = false;
+}).catch(() => {});
