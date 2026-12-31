@@ -9,8 +9,10 @@ const make = (tag, props, ...children) => {
 	return element;
 };
 const day = new Intl.DateTimeFormat('en', { dateStyle: 'long' });
-/** Our sign as a picture: white, or with Pulse+ violet and with a plus in the color of its months. The same is in launcher/ui/app.js. */
-const sign = (color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${color ? 102 : 90} 90" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 47h20l10 32L50 6l12 41h22" stroke="${color ? '#dc55ff' : '#fff'}" stroke-width="11"/>${color ? `<path d="M85 6v22M74 17h22" stroke="${color}" stroke-width="10"/>` : ''}</svg>`)}`;
+/** art/emblem.svg without the stars. */
+const EMBLEM = '<path d="M61 357V186Q61 146 89.3 117.7L128.7 78.3Q157 50 197 50H315Q355 50 383.3 78.3L422.7 117.7Q451 146 451 186V357" fill="none" stroke-width="30"/><path stroke="none" d="M96 366L172.9 241Q176 236 179.4 241L210.6 287Q214 292 216.1 286.4L273.9 133.6Q276 128 279 133.2L414 366zM285.8 117A62 62 0 1 1 348 224.3zM25 366H487V378H462V390H487V402H440V414H400V426H418V438H350V450H366V462H316V474H196V462H170V450H112V438H130V426H60V414H92V402H38V390H58V378H25z"/>';
+/** Our sign as a picture: the emblem in white, or with Pulse+ in violet and with a plus in the color of its months. The same is in launcher/ui/app.js. */
+const sign = (color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 32 ${color ? 640 : 468} 446"><g fill="${color ? '#dc55ff' : '#fff'}" stroke="${color ? '#dc55ff' : '#fff'}">${EMBLEM}</g>${color ? `<path d="M577 60v150M502 135h150" stroke="${color}" stroke-width="50" stroke-linecap="round"/>` : ''}</svg>`)}`;
 /** The license key. The browser remembers it until the player signs out. */
 const licenseKey = () => localStorage.getItem('pulse-key');
 
