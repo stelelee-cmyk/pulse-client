@@ -120,7 +120,8 @@ main .item button { padding-inline: .3rem; white-space: nowrap; }
 #pulse h2 { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
 #pulse p { margin-top: .8rem; }
 #plus { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .7rem; margin-top: 1.4rem; }
-#plus .item { padding-inline: .7rem; background: var(--tile); }
+#plus .item { padding-inline: .4rem; background: var(--tile); }
+#plus button { font-size: .85rem; }
 #show { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-self: end; height: 32rem; overflow: hidden; padding-inline: 1.6rem; }
 .steps { z-index: 1; display: grid; align-content: space-evenly; }
 .step { display: grid; align-content: center; justify-items: center; gap: .6rem; width: 6.4rem; height: 6.2rem; border-radius: 1.1rem; background: #22252c; font-size: .9rem; font-weight: 600; white-space: nowrap; rotate: -5deg; transition: scale .15s; }
