@@ -3,7 +3,7 @@
 const DAY = 86_400_000;
 const SHAPES = {
 	overview: '<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>', players: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M18.5 14.5c2 1 3.5 3.5 3.5 6.5"/>',
-	requests: '<path d="M3 5h18v12H9l-5 4v-4H3z"/>', capes: '<path d="M7 3h10l3 17c-5 2-11 2-16 0z"/><path d="M9 3c0 2 6 2 6 0"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+	requests: '<path d="M3 5h18v12H9l-5 4v-4H3z"/>', store: '<path d="M4 9h16l-1 12H5z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/>', bundles: '<path d="M3.5 9h17v4h-17zM5 13h14v8H5zM12 9v12M12 9C9 9 7 7.5 7 6s2-2.5 3.3-1.2S12 9 12 9s.4-2.9 1.7-4.2S17 4.5 17 6s-2 3-5 3z"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 	moon: '<path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8z"/>', sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>', close: '<path d="M5 5l14 14M19 5 5 19"/>',
 };
 /** Only for the shapes above, never for text from the database. */
@@ -107,7 +107,7 @@ const person = (player, under, className = '') => make('button', { type: 'button
 const chip = (state) => make('span', { className: `chip ${state}`, textContent: STATES[state] });
 
 // --- pages: chosen at the side and kept in the address, #players/online ---
-const PAGES = { overview: ['Overview', drawOverview], players: ['Players and keys', drawPlayers], requests: ['Requests', () => {}], capes: ['Capes of players', () => {}], settings: ['Settings', drawSettings] };
+const PAGES = { overview: ['Overview', drawOverview], players: ['Players and keys', drawPlayers], requests: ['Requests', () => {}], store: ['Store', () => {}], bundles: ['Bundles', () => {}], settings: ['Settings', drawSettings] };
 $('pages').append(...Object.entries(PAGES).map(([name, [title]]) => make('a', { href: `#${name}` }, icon(name), make('span', { textContent: title }), ...(name === 'requests' ? [make('b', { id: 'waiting', hidden: true })] : []))));
 const where = () => { const [name, more] = location.hash.slice(1).split('/'); return PAGES[name] ? [name, more] : ['overview']; };
 function draw() {
@@ -119,13 +119,17 @@ function draw() {
 	$('waiting').hidden = !data.waiting;
 	PAGES[name][1]();
 }
+let shownPage;
 function openPage() {
 	if (!data) return;
+	const [name] = where(), other = name !== shownPage;
+	shownPage = name;
 	shownRows = 50;
 	draw();
-	scrollTo(0, 0);
-	if (where()[0] === 'requests') tell(() => loadRequests(0));
-	if (where()[0] === 'capes') tell(async () => showCapes(await call('panel_capes', {}, key)));
+	if (other) scrollTo(0, 0);
+	if (name === 'requests') tell(() => loadRequests(0));
+	if (name === 'store' && !other) drawStore(); // only another filter
+	else if (name === 'store' || name === 'bundles') tell(loadStore);
 }
 addEventListener('hashchange', openPage);
 
@@ -211,8 +215,7 @@ let sorted = 'seen', down = true, shownRows = 50;
 $('columns').append(...Object.entries(COLUMNS).map(([name, [title]]) => make('th', { className: name }, make('button', { type: 'button', textContent: title, onclick: () => { down = sorted === name ? !down : name !== 'player'; sorted = name; draw(); } }))));
 function drawPlayers() {
 	const filter = FILTERS[where()[1]] ? where()[1] : '', words = $('find').value.trim().toLowerCase(), value = COLUMNS[sorted][1];
-	$('filters').replaceChildren(...Object.entries(FILTERS).map(([name, [title, is]]) => [name, title, data.players.filter(is).length]).filter(([name, , count]) => count || !name || name === filter)
-		.map(([name, title, count]) => make('a', { href: `#players${name && `/${name}`}`, ariaCurrent: name === filter ? 'true' : null }, title, make('b', { textContent: count }))));
+	$('filters').replaceChildren(...filterLinks('players', FILTERS, data.players, filter));
 	const found = data.players.filter((player) => FILTERS[filter][1](player) && [player.name, player.note, player.key].join('\n').toLowerCase().includes(words))
 		.sort((a, b) => { const x = value(a), y = value(b); return (x < y ? -1 : x > y ? 1 : 0) * (down ? -1 : 1) || b.id - a.id; });
 	for (const head of $('columns').children) head.ariaSort = head.className !== sorted ? null : down ? 'descending' : 'ascending';
@@ -320,11 +323,95 @@ function request({ id, name, body, status, created, replies }) {
 			button('Delete', async () => await sure(`Delete the request from ${name}? This cannot be undone.`, 'Delete') && act('delete', 'Deleted.'), { className: 'danger' })), thread);
 }
 
-// --- capes of players ---
-function showCapes(capes) {
-	$('capes').replaceChildren(...list(capes.map(({ hash, name, price, preview, blocked, by, sold }) => make('article', { className: `item ${blocked ? 'blocked' : ''}` }, make('div', { className: 'picture cape' }, make('img', { src: `data:image/jpeg;base64,${preview}`, alt: '' })), make('h3', { textContent: name }),
-		make('p', { className: 'hint', textContent: `By ${by}, ${price} coins, sold ${sold}` }), button(blocked ? 'Allow again' : 'Take down', () => tell(async () => { showCapes(await call('panel_cape', { p_hash: hash, p_blocked: !blocked }, key)); say(blocked ? `${name} is in the Store again.` : `${name} is down.`); }), { className: blocked ? 'primary' : 'danger' }))), 'No player sells a cape.'));
+// --- Store: everything that is for sale, and what the owner took off ---
+/** The answer of panel_store(). */
+let store;
+const isOff = ({ hidden, blocked }) => hidden || blocked, price = (coins) => (coins ? `${coins.toLocaleString('en')} coins` : 'Free');
+const KINDS = { emote: 'Emotes', wings: 'Wings', pet: 'Pets', hat: 'Hats', plus: 'Pulse+' };
+const SHELVES = { '': ['All', () => true], players: ['Capes of players', ({ by }) => by], ours: ['Our capes', ({ kind, by }) => kind === 'cape' && !by],
+	...Object.fromEntries(Object.entries(KINDS).map(([kind, title]) => [kind, [title, (thing) => thing.kind === kind]])), off: ['Off the Store', isOff] };
+async function loadStore() {
+	store = await call('panel_store', {}, key);
+	drawStore();
+	drawBundles();
 }
+function pictureOf({ id, kind, preview }) {
+	const image = (src, className = '') => make('img', { src, alt: '', loading: 'lazy', className }), file = `../img/cosmetics/${id}.png`;
+	return make('span', { className: `picture ${kind}` }, ...(kind === 'plus' ? [image(sign('#ffe14d'))] : kind === 'cape' ? [image(`data:image/jpeg;base64,${preview}`)] : kind === 'wings' ? [image(file, 'left'), image(file)] : [image(file)]));
+}
+const nameOfThing = ({ kind, name }) => (kind === 'plus' ? `Pulse+, ${name}` : name);
+
+function thingCard(thing) {
+	const { id, name, by, sold, hidden, blocked } = thing;
+	const set = (title, action, body, changes, done, className) => button(title, () => tell(async () => { await call(action, body, key); Object.assign(thing, changes); drawStore(); say(done); }), { className });
+	return make('article', { className: `item ${isOff(thing) ? 'off' : ''}` }, pictureOf(thing), make('h3', { textContent: nameOfThing(thing) }),
+		make('p', { className: 'hint', textContent: `${by ? `By ${by}, ` : ''}${price(thing.price)}, ${sold} ${sold === 1 ? 'player has' : 'players have'} it` }),
+		...(blocked ? [] : [hidden ? set('Put it back', 'panel_thing', { p_id: id, p_hidden: false }, { hidden: false }, `${name} is in the Store again.`, 'primary') : set('Take off the Store', 'panel_thing', { p_id: id, p_hidden: true }, { hidden: true }, `${name} is off the Store.`, 'danger')]),
+		...(by ? [set(blocked ? 'Allow it again' : 'Forbid it', 'panel_cape', { p_hash: id, p_blocked: !blocked }, { blocked: !blocked }, blocked ? `${name} can be worn again.` : `Nobody can wear or buy ${name} now.`, blocked ? 'primary' : 'quiet')] : []));
+}
+/** Links that choose what a page shows, with the number of things behind each. */
+const filterLinks = (page, filters, all, now) => Object.entries(filters).map(([name, [title, is]]) => [name, title, all.filter(is).length]).filter(([name, , count]) => count || !name || name === now)
+	.map(([name, title, count]) => make('a', { href: `#${page}${name && `/${name}`}`, ariaCurrent: name === now ? 'true' : null }, title, make('b', { textContent: count })));
+const matches = (words) => ({ name, by }) => `${name}\n${by ?? 'Pulse'}`.toLowerCase().includes(words.trim().toLowerCase());
+function drawStore() {
+	if (!store) return;
+	const shelf = SHELVES[where()[1]] ? where()[1] : '';
+	$('shelves').replaceChildren(...filterLinks('store', SHELVES, store.things, shelf));
+	$('things').replaceChildren(...list(store.things.filter(SHELVES[shelf][1]).filter(matches($('find-thing').value)).map(thingCard), 'Nothing here.'));
+}
+$('find-thing').oninput = drawStore;
+
+// --- bundles: several things for one price ---
+const isOver = ({ until }) => until && until < Date.now();
+const changeBundles = (body, done) => tell(async () => { store.bundles = await call('panel_bundle', body, key); drawBundles(); say(done); });
+function bundleCard(bundle) {
+	const { id, name, things, until, days, hidden, sold } = bundle;
+	return make('article', { className: `item ${hidden || isOver(bundle) ? 'off' : ''}` }, make('div', { className: 'inside' }, ...inStore(things).map(pictureOf)), make('h3', { textContent: name }), make('p', { textContent: inStore(things).map(nameOfThing).join(', ') }),
+		make('p', { className: 'hint', textContent: `${price(bundle.price)}, sold ${sold} ${sold === 1 ? 'time' : 'times'}. ${hidden ? 'Off the Store' : isOver(bundle) ? `Over since ${short.format(until)}` : until ? `In the Store until ${short.format(until)}` : 'In the Store forever'}. ${days ? `The buyer has the things for ${days} days` : 'Lifetime: the buyer keeps the things'}.` }),
+		row(button('Change', () => openEditor(bundle), { className: 'primary' }), button(hidden ? 'Put it back' : 'Take off the Store', () => changeBundles({ p_id: id, p_changes: { hidden: !hidden } }, hidden ? `${name} is in the Store again.` : `${name} is off the Store.`)),
+			button('Delete', async () => await sure(`Delete the bundle ${name}? This cannot be undone. Whoever bought it keeps the things.`, 'Delete') && changeBundles({ p_id: id }, `${name} is deleted.`), { className: 'danger' })));
+}
+/** The things of a bundle in its order. */
+const inStore = (ids) => ids.map((id) => store.things.find((thing) => thing.id === id)).filter(Boolean);
+const drawBundles = () => store && $('bundles').replaceChildren(...list(store.bundles.map(bundleCard), 'No bundles yet.'));
+
+/** The bundle that is being changed, or nothing for a new one; and what is in it now. */
+let editing, inside = [];
+/** "Forever" or a limit: its field is there only when it is chosen. */
+for (const id of ['sale', 'keep']) $(id).onchange = () => { const field = $(`${id}-limit`); field.parentElement.hidden = !(field.required = chosen(id) === 'some'); };
+function setLimit(id, limit) {
+	$(id).querySelector(`[value="${limit ? 'some' : ''}"]`).checked = true;
+	$(`${id}-limit`).value = limit ?? '';
+	$(id).onchange();
+}
+function openEditor(bundle) {
+	editing = bundle;
+	inside = bundle ? [...bundle.things] : [];
+	$('editor-title').textContent = bundle ? 'Change the bundle' : 'New bundle';
+	$('bundle-name').value = bundle?.name ?? '';
+	$('bundle-price').value = bundle?.price ?? '';
+	setLimit('sale', toInput(bundle?.until));
+	setLimit('keep', bundle?.days);
+	$('find-part').value = '';
+	drawEditor();
+	$('editor').showModal();
+}
+function drawEditor() {
+	const put = (thing) => { inside = inside.includes(thing.id) ? inside.filter((id) => id !== thing.id) : [...inside, thing.id]; drawEditor(); };
+	const choice = (thing) => { const box = make('button', { type: 'button', className: 'choice', title: nameOfThing(thing), ariaPressed: inside.includes(thing.id), onclick: () => put(thing) }, pictureOf(thing), make('span', { textContent: nameOfThing(thing) })); return box; };
+	const parts = inStore(inside);
+	$('parts').replaceChildren(...list(parts.map(choice), 'Nothing yet. Click things to put them in.'));
+	$('worth').textContent = parts.length ? `One by one they cost ${price(parts.reduce((sum, part) => sum + part.price, 0))}.` : '';
+	$('choices').replaceChildren(...list(store.things.filter(({ id, by }) => !by && id !== 'week').filter(matches($('find-part').value)).map(choice), 'Nothing with that name.')); // the coins for a cape of a player would be theirs
+}
+$('find-part').oninput = drawEditor;
+$('new-bundle').onclick = () => store && openEditor();
+$('editor').querySelector('.close').replaceWith(close());
+$('editor').querySelector('form').onsubmit = async (event) => {
+	event.preventDefault();
+	const p_changes = { name: $('bundle-name').value, price: $('bundle-price').valueAsNumber, things: inside, until: chosen('sale') ? fromInput($('sale-limit').value) : null, days: chosen('keep') ? $('keep-limit').valueAsNumber : null };
+	if (await changeBundles({ p_id: editing?.id ?? null, p_changes }, `${p_changes.name} is saved.`)) $('editor').close();
+};
 
 // --- settings ---
 function drawSettings() {

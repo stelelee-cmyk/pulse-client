@@ -9,9 +9,9 @@
 	<meta name="theme-color" content="#070505">
 	<link rel="icon" href="img/icon.png?v=1.23">
 	<link rel="stylesheet" href="header.css?v=1.24">
-	<link rel="stylesheet" href="pages.css?v=1.28">
-	<script src="site.js?v=1.24" defer></script>
-	<script src="shop.js?v=1.28.1" defer></script>
+	<link rel="stylesheet" href="pages.css?v=1.29">
+	<script src="site.js?v=1.29" defer></script>
+	<script src="shop.js?v=1.29" defer></script>
 </head>
 <body>
 	<script src="header.js?v=1.28"></script>
@@ -23,7 +23,7 @@
 			<b id="coins"></b>
 			<p id="sign-in">To see your coins and buy, <a href="profile.html">sign in with your license key</a>.</p>
 		</section>
-		<nav id="kinds" aria-label="Store"><a href="#plus-title">Pulse+</a><a href="#cape-title">Capes</a><a href="#wings-title">Wings</a><a href="#pet-title">Pets</a><a href="#hat-title">Hats</a><a href="#emote-title">Emotes</a></nav>
+		<nav id="kinds" aria-label="Store"><a href="#plus-title">Pulse+</a><a href="#bundle-title" class="bundles" hidden>Bundles</a><a href="#cape-title">Capes</a><a href="#wings-title">Wings</a><a href="#pet-title">Pets</a><a href="#hat-title">Hats</a><a href="#emote-title">Emotes</a></nav>
 		<p id="error" role="alert"></p>
 		<section id="shop">
 			<div id="pulse">
@@ -39,6 +39,11 @@
 					<div id="stage"><p id="tag"></p><div id="figure" aria-hidden="true"></div></div>
 					<div class="steps"></div>
 				</div>
+			</div>
+			<div class="bundles" hidden>
+				<h2 id="bundle-title">Bundles</h2>
+				<p class="hint">More things for less coins.</p>
+				<div class="items" id="bundle"></div>
 			</div>
 			<h2 id="cape-title">Capes</h2>
 			<p class="hint">By us and by players. The ones that move are for players with Pulse+.</p>

@@ -15,9 +15,15 @@ const EMBLEM = '<path d="M61 357V186Q61 146 89.3 117.7L128.7 78.3Q157 50 197 50H
 const sign = (color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 32 ${color ? 640 : 468} 446"><g fill="${color ? '#dc55ff' : '#fff'}" stroke="${color ? '#dc55ff' : '#fff'}">${EMBLEM}</g>${color ? `<path d="M577 60v150M502 135h150" stroke="${color}" stroke-width="50" stroke-linecap="round"/>` : ''}</svg>`)}`;
 /** The license key. The browser remembers it until the player signs out. */
 const licenseKey = () => localStorage.getItem('pulse-key');
+/** A number of this browser: the launcher shows the player who uses the key, and there they can remove a browser. */
+function browserNumber() {
+	const number = localStorage.getItem('pulse-browser') ?? crypto.randomUUID();
+	localStorage.setItem('pulse-browser', number);
+	return number;
+}
 
 async function call(name, body = {}, key = licenseKey()) {
-	const headers = { apikey: PUBLIC_KEY, 'content-type': 'application/json', ...(key && { 'x-pulse-key': key }) };
+	const headers = { apikey: PUBLIC_KEY, 'content-type': 'application/json', ...(key && { 'x-pulse-key': key, 'x-pulse-browser': browserNumber() }) };
 	const response = await fetch(API + name, { method: 'POST', headers, body: JSON.stringify(body) }).catch(() => {
 		throw new Error('The server does not answer. Check your internet and try again.');
 	});

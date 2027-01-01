@@ -66,21 +66,36 @@ function picture({ id, kind, name, months, preview, live, by }) {
 	return [image(file)];
 }
 function item(thing) {
-	const { id, kind, name, price, owned, by, live } = thing, worn = shop[kind] === id;
+	const { id, kind, name, price, until, by, live } = thing, worn = shop[kind] === id, owned = thing.owned && !until; // what came with a bundle for some days can be bought
 	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || owned && kind in ELSEWHERE || !owned && (shop.coins ?? -1) < price });
 	button.textContent = worn ? 'You wear this' : !owned ? price ? plural(price, 'coin') : 'Free' : ELSEWHERE[kind] ?? 'Put on';
 	button.onclick = () => run(async () => {
 		if (!owned) {
 			if (price && !confirm(`Buy ${kind === 'plus' ? 'Pulse+ for ' : ''}${name} for ${plural(price, 'coin')}?`)) return;
 			const next = await call('buy', { p_item: id, p_price: price });
-			capes = capes.map((cape) => (cape.hash === id ? { ...cape, owned: true } : cape));
+			capes = capes.map((cape) => (cape.hash === id ? { ...cape, owned: true, until: null } : cape));
 			show(next);
 		} else {
 			await call('equip', { p_kind: kind, p_item: id });
 			show(await call('shop'));
 		}
 	}, button);
-	return make('article', { className: 'item' }, make('span', { className: `picture ${kind}` }, ...picture(thing)), make('h3', { textContent: name }), make('p', { className: 'hint', textContent: [owned && 'Yours', by && `By ${by}`, live && 'GIF'].filter(Boolean).join(', ') || '\u00a0' }), button);
+	return make('article', { className: 'item' }, make('span', { className: `picture ${kind}` }, ...picture(thing)), make('h3', { textContent: name }), make('p', { className: 'hint', textContent: [until ? `Yours until ${day.format(until)}` : owned && 'Yours', by && `By ${by}`, live && 'GIF'].filter(Boolean).join(', ') || '\u00a0' }), button);
+}
+
+/** Several things for one price. One with things for some days can be bought again, and they stay longer. */
+function bundle({ id, name, price, days, until, things }) {
+	const all = !days && things.every(({ owned }) => owned), some = things.filter(({ owned }) => owned).length;
+	const button = make('button', { type: 'button', className: all ? 'quiet' : 'primary', disabled: all || (shop.coins ?? -1) < price, textContent: all ? 'You have all of it' : price ? plural(price, 'coin') : 'Free' });
+	button.onclick = () => run(async () => {
+		if (price && !confirm(`Buy ${name} for ${plural(price, 'coin')}?`)) return;
+		show(await call('buy', { p_item: id, p_price: price }));
+		capes = [];
+		await moreCapes(); // some of them are in the bundle
+	}, button);
+	return make('article', { className: 'item' }, make('div', { className: 'inside' }, ...things.map((thing) => make('span', { className: `picture ${thing.kind}`, title: thing.name }, ...picture(thing)))), make('h3', { textContent: name }),
+		make('p', { textContent: things.map((thing) => (thing.kind === 'plus' ? `Pulse+ for ${thing.name}` : thing.name)).join(', ') }),
+		make('p', { className: 'hint', textContent: [days ? `Yours for ${plural(days, 'day')}` : 'Yours forever', until && `in the Store until ${day.format(until)}`, some && !all && `you have ${some} of them already`].filter(Boolean).join(', ') }), button);
 }
 
 const showCapes = () => $('cape').replaceChildren(...capes.map((cape) => item({ ...cape, id: cape.hash, kind: 'cape' })));
@@ -90,6 +105,8 @@ function show(next) {
 	$('coins').textContent = shop.coins === null ? '' : plural(shop.coins, 'coin');
 	$('have').textContent = !shop.color ? '' : shop.until ? `You have Pulse+ until ${day.format(shop.until)}.` : 'You have Pulse+ forever.';
 	showColors(shop);
+	$('bundle').replaceChildren(...shop.bundles.map(bundle));
+	for (const part of document.querySelectorAll('.bundles')) part.hidden = !shop.bundles.length;
 	for (const kind of ['plus', 'emote', 'wings', 'pet', 'hat']) $(kind).replaceChildren(...shop.items.filter((entry) => entry.kind === kind).map(item));
 	showCapes();
 }

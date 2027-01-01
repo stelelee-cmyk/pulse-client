@@ -45,6 +45,15 @@ h1 { font-size: 2rem; }
 dt { color: var(--muted); font-size: .85rem; }
 dd { color: var(--strong); font-weight: 600; }
 
+#profile h2 { margin-top: 1.8rem; }
+#devices { display: grid; gap: .6rem; margin-top: 1rem; padding: 0; list-style: none; }
+#devices li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; padding: .8rem 1.1rem; border-radius: .7rem; background: var(--soft); }
+#devices b { color: var(--strong); font-weight: 600; }
+#devices span { color: var(--good); font-size: .92rem; }
+#devices :is(.removed, .refused) span { color: var(--bad); }
+#devices .waiting span { color: #ffc83d; }
+#devices small { margin-left: auto; color: var(--muted); }
+
 /* --- requests --- */
 #board { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 1.4rem; }
 #list { margin-top: .8rem; }
@@ -94,6 +103,15 @@ main .item button { padding-inline: .3rem; white-space: nowrap; }
 .picture.cape .film { display: block; width: 100%; image-rendering: auto; animation: film calc(var(--pictures, 1) * 80ms) steps(var(--pictures, 1)) infinite; }
 @keyframes film { to { transform: translateY(-100%); } }
 .picture.pet img { width: 7rem; height: 7rem; image-rendering: auto; }
+/* a bundle: small pictures of all its things */
+#bundle { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+#bundle .item, #bundles .item { grid-template-rows: auto auto auto 1fr auto; }
+.inside { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; justify-self: stretch; gap: .5rem; margin: 0 -1.1rem; padding: 1rem; background: radial-gradient(circle at 50% 60%, rgb(255 200 61 / .25), rgb(255 200 61 / .04) 75%); }
+.inside .picture { flex: none; width: 4.6rem; height: 6rem; margin: 0; background: none; }
+.inside .picture img { width: auto; max-width: 100%; height: 3.6rem; }
+.inside .picture.cape > * { width: 3.6rem; height: auto; }
+.inside .picture.cape i { height: 5.76rem; }
+.inside .picture.cape .film { width: 100%; height: auto; }
 #more-capes { display: block; margin: 1.2rem auto 0; }
 
 /* Pulse+: the player with the name and the tiles around them */
