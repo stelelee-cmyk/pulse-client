@@ -40,6 +40,14 @@ function showColors({ colors, color }) {
 }
 
 // --- what is for sale ---
+/** The films of capes have up to 400 KB each. They come one after another and only when they are on the screen, so that the small pictures do not wait for them. */
+let films = Promise.resolve();
+const onScreen = new IntersectionObserver((seen) => {
+	for (const { target: film } of seen.filter((entry) => entry.isIntersecting)) {
+		onScreen.unobserve(film);
+		films = films.then(() => { film.src = film.dataset.file; return film.decode(); }).catch(() => {});
+	}
+});
 function picture({ id, kind, name, months, preview, live, by }) {
 	const image = (src, className = '') => make('img', { src, alt: '', loading: 'lazy', className }), file = `img/cosmetics/${id}.png`;
 	if (kind === 'plus') return [image(sign(shop.colors.findLast((step) => step.months <= (shop.color ? shop.months : 0) + months).color))];
@@ -47,9 +55,11 @@ function picture({ id, kind, name, months, preview, live, by }) {
 		const still = `data:image/jpeg;base64,${preview}`;
 		if (!live || by !== 'Pulse') return [image(still)];
 		// a film: its pictures are one under another; without it the cape does not move
-		const film = image(`img/capes/live/${name.toLowerCase().replaceAll(' ', '_')}.jpg`, 'film');
+		const film = make('img', { alt: '', className: 'film' });
+		film.dataset.file = `img/capes/live/${name.toLowerCase().replaceAll(' ', '_')}.jpg`;
 		film.onload = () => film.style.setProperty('--pictures', Math.round(film.naturalHeight * 5 / film.naturalWidth / 8));
 		film.onerror = () => film.replaceWith(image(still));
+		onScreen.observe(film);
 		return [make('i', { style: `background-image: url("${still}")` }, film)];
 	}
 	if (kind === 'wings') return [image(file, 'left'), image(file)];
