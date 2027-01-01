@@ -6,7 +6,7 @@
 	const icon = (shapes, more = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${more}>${shapes}</svg>`;
 	const link = ([href, name]) => `<a href="${href}"${href === page ? ' aria-current="page"' : ''}>${name}</a>`;
 	const first = [['./#news', 'News'], [`${github}/releases`, 'Changelog'], ['./#mods', 'Features'], ['./#staff', 'Staff'], ['requests.html', 'Support'], ['profile.html', 'Profile'], ['shop.html#plus-title', 'Pulse<i>+</i>']];
-	const socials = [[github, 'GitHub'], ['https://nuga.bitpair.dev/', 'Nuga Development'], ['https://chokydev.github.io/', 'chokydev']], store = ['shop.html', 'Store'];
+	const socials = [[github, 'GitHub'], ['https://bitpair.dev/', 'Bitpair'], ['https://chokydev.github.io/', 'chokydev']], store = ['shop.html', 'Store'];
 	document.currentScript.insertAdjacentHTML('beforebegin', `
 		<header>
 			<a id="brand" href="./"><img src="img/emblem.svg" alt="">Pulse Client</a>

@@ -93,9 +93,7 @@ main .item button { padding-inline: .3rem; white-space: nowrap; }
 .picture.cape i { height: 10.56rem; overflow: hidden; background-size: cover; }
 .picture.cape .film { display: block; width: 100%; image-rendering: auto; animation: film calc(var(--pictures, 1) * 80ms) steps(var(--pictures, 1)) infinite; }
 @keyframes film { to { transform: translateY(-100%); } }
-/* of a pet only the face, which is one part of its texture */
-.picture.pet i { overflow: hidden; width: 6rem; height: 6rem; border-radius: .7rem; }
-.picture.pet img { width: 24rem; max-width: none; margin: -6rem 0 0 -6rem; }
+.picture.pet img { width: 7rem; height: 7rem; image-rendering: auto; }
 #more-capes { display: block; margin: 1.2rem auto 0; }
 
 /* Pulse+: the player with the name and the tiles around them */
@@ -103,7 +101,7 @@ main .item button { padding-inline: .3rem; white-space: nowrap; }
 #pulse > :first-child { padding-bottom: clamp(1.2rem, 2.6vw, 2.6rem); }
 #pulse h2 { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
 #pulse p { margin-top: .8rem; }
-#plus { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.4rem; }
+#plus { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .7rem; margin-top: 1.4rem; }
 #plus .item { padding-inline: .7rem; background: var(--tile); }
 #show { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-self: end; height: 32rem; overflow: hidden; padding-inline: 1.6rem; }
 .steps { z-index: 1; display: grid; align-content: space-evenly; }
@@ -132,6 +130,7 @@ main .item button { padding-inline: .3rem; white-space: nowrap; }
 	.picture { height: 8rem; }
 	.picture:not(.cape) img { width: 4.6rem; }
 	#plus { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+	#plus:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	#plus .item { padding: 0 .4rem .5rem; align-content: start; }
 	#plus h3 { font-size: .9rem; white-space: nowrap; }
 	#plus button { font-size: .8rem; }

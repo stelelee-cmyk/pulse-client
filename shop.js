@@ -53,15 +53,15 @@ function picture({ id, kind, name, months, preview, live, by }) {
 		return [make('i', { style: `background-image: url("${still}")` }, film)];
 	}
 	if (kind === 'wings') return [image(file, 'left'), image(file)];
-	return [kind === 'pet' ? make('i', {}, image(file)) : image(file)];
+	return [image(file)];
 }
 function item(thing) {
 	const { id, kind, name, price, owned, by, live } = thing, worn = shop[kind] === id;
-	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || owned && kind in ELSEWHERE || !owned && (shop.coins ?? 0) < price });
-	button.textContent = worn ? 'You wear this' : !owned ? plural(price, 'coin') : ELSEWHERE[kind] ?? 'Put on';
+	const button = make('button', { type: 'button', className: owned ? 'quiet' : 'primary', disabled: worn || owned && kind in ELSEWHERE || !owned && (shop.coins ?? -1) < price });
+	button.textContent = worn ? 'You wear this' : !owned ? price ? plural(price, 'coin') : 'Free' : ELSEWHERE[kind] ?? 'Put on';
 	button.onclick = () => run(async () => {
 		if (!owned) {
-			if (!confirm(`Buy ${kind === 'plus' ? 'Pulse+ for ' : ''}${name} for ${plural(price, 'coin')}?`)) return;
+			if (price && !confirm(`Buy ${kind === 'plus' ? 'Pulse+ for ' : ''}${name} for ${plural(price, 'coin')}?`)) return;
 			const next = await call('buy', { p_item: id, p_price: price });
 			capes = capes.map((cape) => (cape.hash === id ? { ...cape, owned: true } : cape));
 			show(next);
